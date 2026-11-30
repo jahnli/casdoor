@@ -1456,6 +1456,10 @@ func TerminateUserAccess(user *User) error {
 }
 
 func DeleteUser(user *User) (bool, error) {
+	return deleteUserWithCleanup(user, false)
+}
+
+func deleteUserWithCleanup(user *User, forceHardDelete bool) (bool, error) {
 	// Forced offline the user first, its tokens would otherwise outlive the user row
 	err := TerminateUserAccess(user)
 	if err != nil {
@@ -1475,6 +1479,9 @@ func DeleteUser(user *User) (bool, error) {
 	err = DeletePasswordHistoryByUser(user.Owner, user.Name)
 	if err != nil {
 		return false, err
+	}
+	if forceHardDelete {
+		return deleteUser(user)
 	}
 
 	organization, err := GetOrganizationByUser(user)

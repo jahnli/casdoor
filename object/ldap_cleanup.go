@@ -66,7 +66,7 @@ func cleanupLdapUsers(ldap *Ldap, users []LdapUser, searcher ldapCleanupSearcher
 	}
 
 	var candidates []*User
-	err = ormer.Engine.Where("owner = ? AND ldap <> '' AND (is_deleted = ? OR is_deleted IS NULL)", ldap.Owner, false).Find(&candidates)
+	err = ormer.Engine.Where("owner = ? AND ldap <> ''", ldap.Owner).Find(&candidates)
 	if err != nil {
 		return 0, err
 	}
@@ -84,16 +84,14 @@ func cleanupLdapUsers(ldap *Ldap, users []LdapUser, searcher ldapCleanupSearcher
 			continue
 		}
 
-		// Re-read before deletion so an already soft-deleted or unlinked account
-		// is not deleted again on the next cycle (DeleteUser would hard-delete it).
 		current, err := getUser(user.Owner, user.Name)
 		if err != nil {
 			return deleted, err
 		}
-		if current == nil || current.IsDeleted || current.Ldap != user.Ldap {
+		if current == nil || current.Id != user.Id || current.Ldap != user.Ldap {
 			continue
 		}
-		affected, err := DeleteUser(current)
+		affected, err := deleteUserWithCleanup(current, true)
 		if err != nil {
 			return deleted, fmt.Errorf("LDAP cleanup failed to delete user %s: %w", user.GetId(), err)
 		}

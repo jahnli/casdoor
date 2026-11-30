@@ -65,13 +65,13 @@ func TestLdapCleanupDeletesOnlyMissingLinkedUsers(t *testing.T) {
 			ldap := setupLdapCleanupTest(t, softDelete)
 			users := []*User{
 				{Owner: "org", Name: "missing", Ldap: "gone"},
+				{Owner: "org", Name: "already-deleted", Ldap: "old", IsDeleted: true},
 				{Owner: "org", Name: "present", Ldap: "uuid-present"},
 				{Owner: "org", Name: "uid-fallback", Ldap: "uid-present"},
 				{Owner: "org", Name: "cn-fallback", Ldap: "cn-present"},
 				{Owner: "org", Name: "local"},
 				{Owner: "other", Name: "other-org", Ldap: "gone"},
-				{Owner: "org", Name: "already-deleted", Ldap: "old", IsDeleted: true},
-				{Owner: "org", Name: "filtered", Ldap: "still-exists"},
+				{Owner: "org", Name: "filtered", Ldap: "still-exists", IsDeleted: true},
 			}
 			if _, err := ormer.Engine.Insert(users); err != nil {
 				t.Fatal(err)
@@ -87,27 +87,21 @@ func TestLdapCleanupDeletesOnlyMissingLinkedUsers(t *testing.T) {
 				if strings.Contains(request.Filter, "still-exists") {
 					return &goldap.SearchResult{Entries: []*goldap.Entry{{DN: "uid=filtered," + ldap.BaseDn}}}, nil
 				}
-				if !strings.Contains(request.Filter, "(uid=gone)") {
+				if !strings.Contains(request.Filter, "(uid=gone)") && !strings.Contains(request.Filter, "(uid=old)") {
 					t.Fatalf("unexpected deletion candidate: %s", request.Filter)
 				}
 				return &goldap.SearchResult{}, nil
 			})
 			deleted, err := cleanupLdapUsers(ldap, snapshot, search)
-			if err != nil || deleted != 1 {
-				t.Fatalf("cleanup = %d, %v; want one deletion", deleted, err)
+			if err != nil || deleted != 2 {
+				t.Fatalf("cleanup = %d, %v; want two deletions", deleted, err)
 			}
-			missing, err := getUser("org", "missing")
-			if err != nil {
-				t.Fatal(err)
-			}
-			if softDelete {
-				if missing == nil || !missing.IsDeleted || missing.DeletedTime == "" {
-					t.Fatal("missing user was not soft-deleted")
+			for _, expected := range users[:2] {
+				if user, err := getUser(expected.Owner, expected.Name); err != nil || user != nil {
+					t.Fatalf("expected %s to be permanently deleted: %v", expected.GetId(), err)
 				}
-			} else if missing != nil {
-				t.Fatal("missing user was not removed")
 			}
-			for _, expected := range users[1:] {
+			for _, expected := range users[2:] {
 				user, err := getUser(expected.Owner, expected.Name)
 				if err != nil || user == nil || user.IsDeleted != expected.IsDeleted {
 					t.Fatalf("unrelated user %s was changed: %v", expected.GetId(), err)
@@ -125,11 +119,6 @@ func TestLdapCleanupDeletesOnlyMissingLinkedUsers(t *testing.T) {
 			}
 			if deleted, err := cleanupLdapUsers(ldap, snapshot, search); err != nil || deleted != 0 {
 				t.Fatalf("repeat cleanup = %d, %v; want no further deletions", deleted, err)
-			}
-			if softDelete {
-				if user, err := getUser("org", "missing"); err != nil || user == nil || !user.IsDeleted {
-					t.Fatal("repeat cleanup permanently deleted a soft-deleted user")
-				}
 			}
 		})
 	}
