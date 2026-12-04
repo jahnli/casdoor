@@ -1,10 +1,20 @@
 /* Self-hosted so the console keeps its typography offline and behind a firewall,
    which a Google Fonts <link> would not. The variable file covers 100..900. */
 @import "@fontsource-variable/inter/index.css";
+@import "@semi-intl/avatar/styles.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.si-identity.casdoor-user-identity,
+.si-hover-card.casdoor-user-identity {
+  --si-text: hsl(var(--popover-foreground));
+  --si-muted: hsl(var(--muted-foreground));
+  --si-surface: hsl(var(--popover));
+  --si-border: hsl(var(--border));
+  --si-accent: hsl(var(--primary));
+}
 
 @layer base {
   :root {

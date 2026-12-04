@@ -1,3 +1,5 @@
 allowBuilds:
   cypress: false
   esbuild: false
+minimumReleaseAgeExclude:
+  - '@semi-intl/avatar@0.2.6'

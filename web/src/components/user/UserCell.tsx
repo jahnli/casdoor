@@ -1,7 +1,8 @@
 import * as React from "react";
 import {Link} from "react-router-dom";
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
-import {UserProfileHoverCard} from "@/components/user/UserProfileHoverCard";
+import {UserAvatar, type UserAvatarHoverCard} from "@semi-intl/avatar/avatar";
+import i18next from "i18next";
+import {Shield} from "lucide-react";
 import * as UserBackend from "@/backend/UserBackend";
 import * as Setting from "@/lib/setting";
 
@@ -18,6 +19,50 @@ function loadUser(organization: string, name: string) {
     pendingUsers.set(key, pending);
   }
   return pending;
+}
+
+function getHoverCard(user: any, avatarUrl: string): UserAvatarHoverCard {
+  const properties = user.properties ?? {};
+  const isFemale = user.gender === "Female";
+  const hasGender = isFemale || user.gender === "Male";
+  const fields: [key: string, chineseLabel: string, value: string | number | null | undefined][] = [
+    ["user:Department name", "部门", properties.department],
+    ["user:Job level", "岗位职级", properties.job_level],
+    ["user:Work date", "入职日期", properties.job_date],
+    ["general:Email", "邮箱", user.email],
+    ["user:Job number", "工号", properties.job_number],
+    ["user:Job type", "职务", properties.job_type],
+    ["user:Job description", "职位描述", properties.job_description],
+    ["general:Phone", "手机号", user.phone],
+    ["user:Birthday", "出生日期", user.birthday],
+    ["user:Ethnicity", "民族", properties.ethnicity],
+    ["user:Location", "探亲地", user.location],
+    ["user:Homepage", "个人主页", user.homepage],
+  ];
+  const isChinese = Setting.getLanguage() === "zh";
+
+  return {
+    backgroundUrl: properties.coverUrl,
+    avatarUrl,
+    name: user.displayName || user.name,
+    userId: user.displayName && user.displayName !== user.name ? user.name : undefined,
+    description: user.bio,
+    company: user.affiliation,
+    badges: hasGender || user.isAdmin ? (
+      <>
+        {hasGender && (
+          <span aria-label={user.gender} className={isFemale ? "text-pink-500" : "text-sky-500"}>
+            {isFemale ? "♀" : "♂"}
+          </span>
+        )}
+        {user.isAdmin && <Shield size={14} className="shrink-0 text-primary" aria-label={i18next.t("user:Is admin")} />}
+      </>
+    ) : undefined,
+    fields: fields.map(([key, chineseLabel, value]) => ({
+      label: isChinese ? chineseLabel : i18next.t(key),
+      value,
+    })),
+  };
 }
 
 export function UserCell({user, organization, name, linkToUser = false}: {
@@ -51,38 +96,27 @@ export function UserCell({user, organization, name, linkToUser = false}: {
     return <div className="h-7" />;
   }
 
-  const url = Setting.getEffectiveAvatarUrl(record);
-  const avatar = (
-    <Avatar className="h-7 w-7 shrink-0 text-xs">
-      {url ? <AvatarImage src={url} alt={record.name} /> : null}
-      <AvatarFallback style={{backgroundColor: Setting.getAvatarColor(record.name), color: "#fff"}}>
-        {record.name.charAt(0).toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
-  );
-  const names = (
-    <>
-      <span>{record.displayName}</span>
-      <span className="text-[13px] text-[#4b5672]">{record.name}</span>
-    </>
-  );
-
+  const avatarUrl = Setting.getEffectiveAvatarUrl(record);
+  const profilePath = `/users/${record.owner}/${encodeURIComponent(record.name)}`;
   return (
-    <div className="flex w-fit max-w-full items-center gap-3">
-      <UserProfileHoverCard user={record}>
-        {url ? (
-          <a href={url} target="_blank" rel="noreferrer" className="shrink-0">{avatar}</a>
-        ) : (
-          <span className="shrink-0 cursor-pointer" tabIndex={0}>{avatar}</span>
-        )}
-      </UserProfileHoverCard>
-      {linkToUser ? (
-        <Link to={`/users/${record.owner}/${encodeURIComponent(record.name)}`} className="flex min-w-0 flex-col underline-offset-4 hover:underline">
-          {names}
+    <UserAvatar
+      user={{name: record.displayName || record.name, userId: record.name, avatarUrl}}
+      size={28}
+      className="casdoor-user-identity w-fit"
+      nameClassName={record.displayName ? undefined : "hidden"}
+      href={avatarUrl || undefined}
+      target="_blank"
+      hoverCard={getHoverCard(record, avatarUrl)}
+      hoverClassName="casdoor-user-identity"
+      renderText={linkToUser ? (text, field) => text && (
+        <Link
+          to={profilePath}
+          tabIndex={field === "userId" && record.displayName ? -1 : undefined}
+          className="underline-offset-4 hover:underline focus-visible:underline"
+        >
+          {text}
         </Link>
-      ) : (
-        <div className="flex min-w-0 flex-col">{names}</div>
-      )}
-    </div>
+      ) : undefined}
+    />
   );
 }
