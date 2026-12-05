@@ -246,7 +246,9 @@
     "We will send a code to": "Wyślemy kod na",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Nie włączono żadnego uwierzytelniania wieloskładnikowego akceptowanego przez tę aplikację, najpierw skonfiguruj je na stronie konta",
     "the proof token expires in {seconds} seconds and can be redeemed once": "token potwierdzenia wygasa za {seconds} s i można go użyć raz",
-    "Deleted": "Usunięte"
+    "Deleted": "Usunięte",
+    "Group - Tooltip": "Aplikacje z tej samej grupy są wyświetlane razem pod jednym nagłówkiem na stronie aplikacji. Kolejność grup wynika z kolejności ich pierwszej aplikacji. Pozostaw puste, aby aplikacja trafiła do sekcji Inne aplikacje",
+    "Other apps": "Inne aplikacje"
   },
   "cert": {
     "Access secret": "Sekret dostępu",
@@ -968,7 +970,9 @@
     "Your phone is": "Twój telefon to",
     "preferred": "preferowane",
     "Approve": "Zatwierdź",
-    "The sign-in request has expired": "Żądanie logowania wygasło"
+    "The sign-in request has expired": "Żądanie logowania wygasło",
+    "Authenticator code": "Kod z aplikacji uwierzytelniającej",
+    "Confirm it is you to disable multi-factor authentication": "Potwierdź swoją tożsamość, aby wyłączyć uwierzytelnianie wieloskładnikowe"
   },
   "model": {
     "Advanced Editor": "Zaawansowany edytor",
@@ -1001,7 +1005,7 @@
     "Follow global theme": "Zastosuj motyw globalny",
     "Has privilege consent": "Ma zgodę na przywileje",
     "Has privilege consent - Tooltip": "Zapobiegaj dodawaniu użytkowników do wbudowanej organizacji, jeśli HasPrivilegeConsent ma wartość false",
-    "Has privilege consent warning": "Dodawanie nowego użytkownika do organizacji „built-in' (wbudowanej) jest obecnie wyłączone. Należy zauważyć, że wszyscy użytkownicy w organizacji „built-in' są globalnymi administratorami w Semi. Zobacz dokumentację: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Jeśli nadal chcesz utworzyć użytkownika dla organizacji „built-in', przejdź do strony ustawień organizacji i włącz opcję „Ma zgodę na uprawnienia'.",
+    "Has privilege consent warning": "Dodawanie nowego użytkownika do organizacji „built-in' (wbudowanej) jest obecnie wyłączone. Należy zauważyć, że wszyscy użytkownicy w organizacji „built-in' są globalnymi administratorami w Semi. Zobacz dokumentację: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Jeśli nadal chcesz utworzyć użytkownika dla organizacji „built-in', przejdź do strony ustawień organizacji i włącz opcję „Ma zgodę na uprawnienia'.",
     "Is profile public": "Profil publiczny",
     "Is profile public - Tooltip": "Po wyłączeniu tylko administratorzy globalni lub użytkownicy z tej samej organizacji mogą uzyskać dostęp do strony profilu użytkownika",
     "Kerberos KDC host": "Host KDC Kerberos",
@@ -1285,7 +1289,9 @@
     "UserInfo URL - Tooltip": "Adres URL informacji użytkownika",
     "Web": "Sieć",
     "admin (Shared)": "admin (Wspólny)",
-    "Action - Tooltip": "Akcja zainstalowana z Marketplace, której kod uruchamia ten dostawca"
+    "Action - Tooltip": "Akcja zainstalowana z Marketplace, której kod uruchamia ten dostawca",
+    "Template parameters": "Parametry szablonu",
+    "Template parameters - Tooltip": "Parametry szablonu SMS Tencent Cloud w kolejności ({1}, {2}, ...), oddzielone przecinkami. Obsługiwane: code (kod weryfikacyjny) i minutes (ważność kodu w minutach), np. code,minutes. Pozostaw puste, jeśli szablon zawiera tylko kod"
   },
   "record": {
     "Is triggered": "Zostało wyzwolone",
@@ -1366,7 +1372,9 @@
     "Allowed custom HTML elements": "Dozwolone elementy w niestandardowym HTML",
     "Allowed custom HTML elements - Tooltip": "Elementy, np. iframe i video, których administratorzy organizacji mogą używać w niestandardowym HTML aplikacji oprócz wbudowanych elementów układu i tekstu. Nie można dodać script; src tych elementów musi zaczynać się od dozwolonego adresu URL",
     "Default Email provider": "Domyślny dostawca e-mail",
-    "Default Email provider - Tooltip": "Globalny dostawca e-mail używany przez aplikacje, które nie mają własnego dostawcy e-mail, np. do kodów weryfikacyjnych. Własny dostawca e-mail aplikacji ma zawsze pierwszeństwo"
+    "Default Email provider - Tooltip": "Globalny dostawca e-mail używany przez aplikacje, które nie mają własnego dostawcy e-mail, np. do kodów weryfikacyjnych. Własny dostawca e-mail aplikacji ma zawsze pierwszeństwo",
+    "Default Storage provider": "Domyślny dostawca przechowywania",
+    "Default Storage provider - Tooltip": "Globalny dostawca przechowywania używany przez aplikacje, które nie mają własnego dostawcy przechowywania, np. do przesyłania awatarów i logo. Własny dostawca przechowywania aplikacji ma zawsze pierwszeństwo"
   },
   "signup": {
     "Accept": "Akceptuj",

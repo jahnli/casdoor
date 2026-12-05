@@ -291,6 +291,10 @@ func SetUserField(user *User, field string, value string) (bool, error) {
 	if isRemovedUserMetric(field) {
 		return false, fmt.Errorf("user field %s has been removed", field)
 	}
+	if !util.FilterSQLIdentifier(field) {
+		return false, fmt.Errorf("invalid user field: %s", field)
+	}
+
 	bean := make(map[string]interface{})
 	if field == "password" {
 		organization, err := GetOrganizationByUser(user)
@@ -803,6 +807,13 @@ func CheckPermissionForUpdateUser(oldUser, newUser *User, isAdmin bool, allowDis
 		if !userVisible(isAdmin, item) {
 			newUser.CountryCode = oldUser.CountryCode
 		} else {
+			// the country code is picked in the phone field, so a user who may change the phone may change it too
+			phoneItem := GetAccountItemByName("Phone", organization)
+			if item != nil && item.ModifyRule == "Admin" && phoneItem != nil && phoneItem.ModifyRule == "Self" && userVisible(isAdmin, phoneItem) {
+				countryCodeItem := *item
+				countryCodeItem.ModifyRule = "Self"
+				item = &countryCodeItem
+			}
 			itemsChanged = append(itemsChanged, item)
 		}
 	}

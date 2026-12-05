@@ -33,7 +33,6 @@
     "The provider: %s does not exist": "Dostawca: %s nie istnieje",
     "The provider: %s is not enabled for the application": "Dostawca: %s nie jest włączony dla aplikacji",
     "Unauthorized operation": "Nieautoryzowana operacja",
-    "Unknown authentication type (not password or provider), form = %s": "Nieznany typ uwierzytelnienia (nie hasło ani dostawca), formularz = %s",
     "User's tag: %s is not listed in the application's tags": "Tag użytkownika: %s nie znajduje się na liście tagów aplikacji",
     "UserCode Expired": "Kod użytkownika wygasł",
     "UserCode Invalid": "Nieprawidłowy kod użytkownika",
@@ -41,7 +40,11 @@
     "the organization: %s is not found": "organizacja: %s nie została znaleziona",
     "The user: %s is not allowed to sign in to the application: %s by the permissions of the organization: %s": "Użytkownik: %s nie może zalogować się do aplikacji: %s zgodnie z uprawnieniami organizacji: %s",
     "This application can only be signed in to from a trusted device, install the Casdoor device agent and enroll this device": "Do tej aplikacji można się zalogować tylko z zaufanego urządzenia, zainstaluj agenta urządzenia Casdoor i zarejestruj to urządzenie",
-    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator"
+    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Obfuskator haseł organizacji jest źle skonfigurowany, poproś administratora o poprawienie go w ustawieniach organizacji",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Hasło musi być zaszyfrowane obfuskatorem haseł %s organizacji. Zaloguj się przez stronę logowania lub zaszyfruj hasło przed wywołaniem API",
+    "The sign-in with %s has expired or was already used, please sign in again": "Logowanie przez %s wygasło lub zostało już użyte, zaloguj się ponownie",
+    "Unknown authentication type (not password or provider)": "Nieznany typ uwierzytelnienia (nie hasło ani dostawca)"
   },
   "cas": {
     "Service %s and %s do not match": "Usługa %s i %s nie pasują do siebie"
@@ -145,7 +148,9 @@
     "Wrong userId": "Nieprawidłowy userId",
     "don't support captchaProvider: ": "nie obsługuje captchaProvider: ",
     "this operation is not allowed in demo mode": "ta operacja nie jest dozwolona w trybie demo",
-    "this operation requires administrator to perform": "ta operacja wymaga administratora do wykonania"
+    "this operation requires administrator to perform": "ta operacja wymaga administratora do wykonania",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "Organizacja: %s nie ma jeszcze żadnej aplikacji, użytkowników można dodać dopiero po utworzeniu w niej aplikacji",
+    "The verification code has expired or has already been used, please get a new code": "Kod weryfikacyjny wygasł lub został już użyty, pobierz nowy kod"
   },
   "invitation": {
     "Invitation %s does not exist": "Zaproszenie %s nie istnieje"
@@ -166,7 +171,9 @@
     "Only admin can modify the %s.": "Tylko administrator może modyfikować %s.",
     "The %s is immutable.": "%s jest niezmienny.",
     "Unknown modify rule %s.": "Nieznana reguła modyfikacji %s.",
-    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Dodawanie nowego użytkownika do organizacji „built-in' (wbudowanej) jest obecnie wyłączone. Należy zauważyć, że wszyscy użytkownicy w organizacji „built-in' są globalnymi administratorami w Semi. Zobacz dokumentację: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Jeśli nadal chcesz utworzyć użytkownika dla organizacji „built-in', przejdź do strony ustawień organizacji i włącz opcję „Ma zgodę na uprawnienia'."
+    "The %s password obfuscator key should be %d hexadecimal characters": "Klucz obfuskatora haseł %s powinien mieć %d znaków szesnastkowych",
+    "Unsupported password obfuscator: %s": "Nieobsługiwany obfuskator haseł: %s",
+    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Dodawanie nowego użytkownika do organizacji „built-in' (wbudowanej) jest obecnie wyłączone. Należy zauważyć, że wszyscy użytkownicy w organizacji „built-in' są globalnymi administratorami w Semi. Zobacz dokumentację: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Jeśli nadal chcesz utworzyć użytkownika dla organizacji „built-in', przejdź do strony ustawień organizacji i włącz opcję „Ma zgodę na uprawnienia'."
   },
   "permission": {
     "The permission: \"%s\" doesn't exist": "Uprawnienie: \"%s\" nie istnieje"
@@ -271,7 +278,9 @@
     "The token is not a step-up token": "Token nie jest tokenem step-up",
     "The user has no recovery codes": "Użytkownik nie ma kodów odzyskiwania",
     "The user has not enabled the MFA type: %s": "Użytkownik nie włączył typu MFA: %s",
-    "This code has already been used, please wait for the next one": "Ten kod został już użyty, poczekaj na następny"
+    "This code has already been used, please wait for the next one": "Ten kod został już użyty, poczekaj na następny",
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "Potwierdź swoją tożsamość hasłem, kodem z aplikacji uwierzytelniającej lub kodem odzyskiwania",
+    "Please enter the verification code": "Wprowadź kod weryfikacyjny"
   },
   "enterprise": {
     "The device: %s doesn't exist": "Urządzenie: %s nie istnieje",

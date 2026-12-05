@@ -252,7 +252,9 @@
     "We will send a code to": "验证码将发送到",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "你还没有开启这个应用接受的多因素认证，请先在账号页面里设置",
     "the proof token expires in {seconds} seconds and can be redeemed once": "凭证 {seconds} 秒后过期，只能兑换一次",
-    "Deleted": "已删除"
+    "Deleted": "已删除",
+    "Group - Tooltip": "同一分组的应用在“应用”页上显示在同一个标题下，分组的先后按组内排序最靠前的应用决定。留空则显示在“其他应用”里",
+    "Other apps": "其他应用"
   },
   "cert": {
     "Access secret": "访问密钥",
@@ -977,7 +979,9 @@
     "Your phone is": "你的手机号",
     "preferred": "首选",
     "Approve": "同意",
-    "The sign-in request has expired": "登录请求已过期"
+    "The sign-in request has expired": "登录请求已过期",
+    "Authenticator code": "验证器动态码",
+    "Confirm it is you to disable multi-factor authentication": "关闭多因素认证前请确认是您本人"
   },
   "model": {
     "Advanced Editor": "高级编辑器",
@@ -1010,7 +1014,7 @@
     "Follow global theme": "使用全局默认主题",
     "Has privilege consent": "特权同意",
     "Has privilege consent - Tooltip": "如果为假，则禁止为 built-in 组织新增用户",
-    "Has privilege consent warning": "目前，向'built-in'组织添加新用户的功能已禁用。请注意：'built-in'组织中的所有用户均为 Semi 的全局管理员。请参阅文档：https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself。如果您仍希望为'built-in'组织创建用户，请转到该组织的设置页面并启用“特权同意”选项。",
+    "Has privilege consent warning": "目前，向'built-in'组织添加新用户的功能已禁用。请注意：'built-in'组织中的所有用户均为 Semi 的全局管理员。请参阅文档：https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself。如果您仍希望为'built-in'组织创建用户，请转到该组织的设置页面并启用“特权同意”选项。",
     "Is profile public": "是否公开用户个人页",
     "Is profile public - Tooltip": "关闭后只有全局管理员或同组织用户才能访问用户主页",
     "Kerberos KDC host": "Kerberos KDC 主机",
@@ -1297,7 +1301,9 @@
     "UserInfo URL - Tooltip": "自定义 OAuth 的 UserInfo 链接",
     "Web": "网页",
     "admin (Shared)": "admin（共享）",
-    "Action - Tooltip": "从 Marketplace 安装的 action，这个身份源运行它的代码"
+    "Action - Tooltip": "从 Marketplace 安装的 action，这个身份源运行它的代码",
+    "Template parameters": "模板参数",
+    "Template parameters - Tooltip": "腾讯云短信模板的参数，按模板里{1}、{2}的顺序用逗号分隔。支持code（验证码）和minutes（验证码有效期，单位分钟），例如code,minutes。模板只有验证码一个参数时留空"
   },
   "record": {
     "Is triggered": "是否触发",
@@ -1378,7 +1384,9 @@
     "Allowed custom HTML elements": "自定义HTML允许的元素",
     "Allowed custom HTML elements - Tooltip": "组织管理员在应用的自定义HTML中除内置的布局和文本元素外还能使用的元素，例如iframe、video；不能添加script，这些元素的src必须以允许的地址开头",
     "Default Email provider": "默认邮件提供商",
-    "Default Email provider - Tooltip": "没有配置自己邮件提供商的应用用这个全局邮件提供商发验证码等邮件，应用自己配置的邮件提供商始终优先"
+    "Default Email provider - Tooltip": "没有配置自己邮件提供商的应用用这个全局邮件提供商发验证码等邮件，应用自己配置的邮件提供商始终优先",
+    "Default Storage provider": "默认存储提供商",
+    "Default Storage provider - Tooltip": "没有配置自己存储提供商的应用用这个全局存储提供商上传头像、Logo 等文件，应用自己配置的存储提供商始终优先"
   },
   "signup": {
     "Accept": "阅读并接受",
@@ -1734,7 +1742,13 @@
     "Pending approval": "待审核",
     "Successfully approved": "已审核通过",
     "Sure to approve": "确定审核通过",
-    "Waiting for approval, turn it off to approve the user": "注册后待审核，关闭即审核通过"
+    "Waiting for approval, turn it off to approve the user": "注册后待审核，关闭即审核通过",
+    "Users in built-in are global administrators": "built-in 组织的用户都是全局管理员",
+    "A user in the built-in organization can manage every organization, application and user of this Casdoor, so adding users to built-in is turned off. To let a colleague manage your own users and applications, create an organization and add them to it as an admin (turn on \"Is admin\").": "built-in 组织里的用户能管理这个 Semi 的所有组织、应用和用户，所以默认不能往 built-in 加用户。要让同事管理你自己的用户和应用，请新建一个组织，把同事加进去并打开“是组织管理员”。",
+    "Create an organization instead": "改为新建组织",
+    "Allow adding global administrators?": "允许添加全局管理员吗？",
+    "This turns on \"Has privilege consent\" for the built-in organization. Every user you add to built-in will be able to manage this whole Casdoor.": "这会打开 built-in 组织的“特权同意”。之后加进 built-in 的每个用户都能管理整个 Semi。",
+    "Allow adding users to built-in": "允许向 built-in 添加用户"
   },
   "verification": {
     "Is used": "已使用",

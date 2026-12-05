@@ -33,7 +33,6 @@
     "The provider: %s does not exist": "Провайдер: %s не існує",
     "The provider: %s is not enabled for the application": "Провайдер: %s не увімкнено для цього додатка",
     "Unauthorized operation": "Неавторизована операція",
-    "Unknown authentication type (not password or provider), form = %s": "Невідомий тип автентифікації (не пароль і не провайдер), форма = %s",
     "User's tag: %s is not listed in the application's tags": "Тег користувача: %s відсутній у тегах додатка",
     "UserCode Expired": "UserCode застарів",
     "UserCode Invalid": "UserCode недійсний",
@@ -41,7 +40,11 @@
     "the organization: %s is not found": "Організація: %s не знайдена",
     "The user: %s is not allowed to sign in to the application: %s by the permissions of the organization: %s": "Користувачу: %s не дозволено входити в додаток: %s згідно з дозволами організації: %s",
     "This application can only be signed in to from a trusted device, install the Casdoor device agent and enroll this device": "До цього застосунку можна ввійти лише з довіреного пристрою, встановіть агент пристрою Casdoor і зареєструйте цей пристрій",
-    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator"
+    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Обфускатор паролів організації налаштовано неправильно, попросіть адміністратора виправити його в налаштуваннях організації",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Пароль має бути зашифрований обфускатором паролів %s організації. Увійдіть через сторінку входу або зашифруйте пароль перед викликом API",
+    "The sign-in with %s has expired or was already used, please sign in again": "Вхід через %s прострочено або вже використано, увійдіть ще раз",
+    "Unknown authentication type (not password or provider)": "Невідомий тип автентифікації (не пароль і не провайдер)"
   },
   "cas": {
     "Service %s and %s do not match": "Сервіс %s і %s не збігаються"
@@ -145,7 +148,9 @@
     "Wrong userId": "Неправильний userId",
     "don't support captchaProvider: ": "не підтримується captchaProvider: ",
     "this operation is not allowed in demo mode": "ця операція недоступна в демо-режимі",
-    "this operation requires administrator to perform": "ця операція потребує прав адміністратора"
+    "this operation requires administrator to perform": "ця операція потребує прав адміністратора",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "Організація: %s ще не має жодного застосунку, користувачів можна додати лише після створення в ній застосунку",
+    "The verification code has expired or has already been used, please get a new code": "Код підтвердження прострочено або вже використано, отримайте новий код"
   },
   "invitation": {
     "Invitation %s does not exist": "Запрошення %s не існує"
@@ -166,7 +171,9 @@
     "Only admin can modify the %s.": "Лише адміністратор може змінити %s.",
     "The %s is immutable.": "%s незмінний.",
     "Unknown modify rule %s.": "Невідоме правило зміни %s.",
-    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Додавання нового користувача до організації «built-in» (вбудованої) на даний момент вимкнено. Зауважте: усі користувачі в організації «built-in» є глобальними адміністраторами в Semi. Дивіться документацію: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Якщо ви все ще хочете створити користувача для організації «built-in», перейдіть на сторінку налаштувань організації та увімкніть опцію «Має згоду на привілеї»."
+    "The %s password obfuscator key should be %d hexadecimal characters": "Ключ обфускатора паролів %s має містити %d шістнадцяткових символів",
+    "Unsupported password obfuscator: %s": "Непідтримуваний обфускатор паролів: %s",
+    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Додавання нового користувача до організації «built-in» (вбудованої) на даний момент вимкнено. Зауважте: усі користувачі в організації «built-in» є глобальними адміністраторами в Semi. Дивіться документацію: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Якщо ви все ще хочете створити користувача для організації «built-in», перейдіть на сторінку налаштувань організації та увімкніть опцію «Має згоду на привілеї»."
   },
   "permission": {
     "The permission: \"%s\" doesn't exist": "Дозвіл: \"%s\" не існує"
@@ -271,7 +278,9 @@
     "The token is not a step-up token": "Токен не є step-up токеном",
     "The user has no recovery codes": "У користувача немає кодів відновлення",
     "The user has not enabled the MFA type: %s": "Користувач не увімкнув тип MFA: %s",
-    "This code has already been used, please wait for the next one": "Цей код уже використано, дочекайтеся наступного"
+    "This code has already been used, please wait for the next one": "Цей код уже використано, дочекайтеся наступного",
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "Підтвердьте, що це ви, паролем, кодом застосунку автентифікації або кодом відновлення",
+    "Please enter the verification code": "Введіть код підтвердження"
   },
   "enterprise": {
     "The device: %s doesn't exist": "Пристрій: %s не існує",

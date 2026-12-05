@@ -33,7 +33,6 @@
     "The provider: %s does not exist": "The provider: %s does not exist",
     "The provider: %s is not enabled for the application": "The provider: %s is not enabled for the application",
     "Unauthorized operation": "Unauthorized operation",
-    "Unknown authentication type (not password or provider), form = %s": "Unknown authentication type (not password or provider), form = %s",
     "User's tag: %s is not listed in the application's tags": "User's tag: %s is not listed in the application's tags",
     "UserCode Expired": "UserCode Expired",
     "UserCode Invalid": "UserCode Invalid",
@@ -41,7 +40,11 @@
     "the organization: %s is not found": "the organization: %s is not found",
     "The user: %s is not allowed to sign in to the application: %s by the permissions of the organization: %s": "The user: %s is not allowed to sign in to the application: %s by the permissions of the organization: %s",
     "This application can only be signed in to from a trusted device, install the Casdoor device agent and enroll this device": "This application can only be signed in to from a trusted device, install the Casdoor device agent and enroll this device",
-    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator"
+    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API",
+    "The sign-in with %s has expired or was already used, please sign in again": "The sign-in with %s has expired or was already used, please sign in again",
+    "Unknown authentication type (not password or provider)": "Unknown authentication type (not password or provider)"
   },
   "cas": {
     "Service %s and %s do not match": "Service %s and %s do not match"
@@ -145,7 +148,9 @@
     "Wrong userId": "Wrong userId",
     "don't support captchaProvider: ": "don't support captchaProvider: ",
     "this operation is not allowed in demo mode": "this operation is not allowed in demo mode",
-    "this operation requires administrator to perform": "this operation requires administrator to perform"
+    "this operation requires administrator to perform": "this operation requires administrator to perform",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "The organization: %s has no application yet, users can only be added after an application is created in it",
+    "The verification code has expired or has already been used, please get a new code": "The verification code has expired or has already been used, please get a new code"
   },
   "invitation": {
     "Invitation %s does not exist": "Invitation %s does not exist"
@@ -166,7 +171,9 @@
     "Only admin can modify the %s.": "Only admin can modify the %s.",
     "The %s is immutable.": "The %s is immutable.",
     "Unknown modify rule %s.": "Unknown modify rule %s.",
-    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Semi. Refer to the docs: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option."
+    "The %s password obfuscator key should be %d hexadecimal characters": "The %s password obfuscator key should be %d hexadecimal characters",
+    "Unsupported password obfuscator: %s": "Unsupported password obfuscator: %s",
+    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Semi. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option."
   },
   "permission": {
     "The permission: \"%s\" doesn't exist": "The permission: \"%s\" doesn't exist"
@@ -271,7 +278,9 @@
     "The token is not a step-up token": "The token is not a step-up token",
     "The user has no recovery codes": "The user has no recovery codes",
     "The user has not enabled the MFA type: %s": "The user has not enabled the MFA type: %s",
-    "This code has already been used, please wait for the next one": "This code has already been used, please wait for the next one"
+    "This code has already been used, please wait for the next one": "This code has already been used, please wait for the next one",
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "Please confirm it is you with your password, an authenticator code or a recovery code",
+    "Please enter the verification code": "Please enter the verification code"
   },
   "enterprise": {
     "The device: %s doesn't exist": "The device: %s doesn't exist",

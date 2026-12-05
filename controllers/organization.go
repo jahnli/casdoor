@@ -139,6 +139,11 @@ func (c *ApiController) UpdateOrganization() {
 		return
 	}
 
+	if err = object.CheckPasswordObfuscator(organization.PasswordObfuscatorType, organization.PasswordObfuscatorKey, c.GetAcceptLanguage()); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
 	isGlobalAdmin, _ := c.isGlobalAdmin()
 
 	c.Data["json"] = WrapActionResponse(object.UpdateOrganization(id, &organization, isGlobalAdmin, c.GetAcceptLanguage()))
@@ -172,6 +177,11 @@ func (c *ApiController) AddOrganization() {
 	}
 
 	if err = object.CheckIpWhitelist(organization.IpWhitelist, c.GetAcceptLanguage()); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	if err = object.CheckPasswordObfuscator(organization.PasswordObfuscatorType, organization.PasswordObfuscatorKey, c.GetAcceptLanguage()); err != nil {
 		c.ResponseError(err.Error())
 		return
 	}

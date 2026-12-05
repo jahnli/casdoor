@@ -15,6 +15,7 @@
 package object
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -96,6 +97,21 @@ type ScopeItem struct {
 	Tools       []string `json:"tools"` // MCP tools allowed by this scope
 }
 
+// UnmarshalJSON also takes a scope given by its name alone, as in ["openid", "profile"]
+func (item *ScopeItem) UnmarshalJSON(data []byte) error {
+	var name string
+	if json.Unmarshal(data, &name) == nil {
+		*item = ScopeItem{Name: name}
+		return nil
+	}
+
+	type scopeItem ScopeItem
+	if err := json.Unmarshal(data, (*scopeItem)(item)); err != nil {
+		return fmt.Errorf("a scope should be a name or an object like {\"name\": \"openid\"}, not: %s", string(data))
+	}
+	return nil
+}
+
 type Application struct {
 	Owner       string `xorm:"varchar(100) notnull pk" json:"owner"`
 	Name        string `xorm:"varchar(100) notnull pk" json:"name"`
@@ -152,6 +168,7 @@ type Application struct {
 	OrganizationObj              *Organization   `xorm:"-" json:"organizationObj"`
 	CertPublicKey                string          `xorm:"-" json:"certPublicKey"`
 	Tags                         []string        `xorm:"mediumtext" json:"tags"`
+	Group                        string          `xorm:"varchar(100)" json:"group"`
 	SamlAttributes               []*SamlItem     `xorm:"varchar(1000)" json:"samlAttributes"`
 	SamlHashAlgorithm            string          `xorm:"varchar(20)" json:"samlHashAlgorithm"`
 	SamlC14nPrefix               string          `xorm:"varchar(100)" json:"samlC14nPrefix"`

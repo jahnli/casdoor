@@ -1213,12 +1213,12 @@ func AddUser(user *User, lang string) (bool, error) {
 			return false, err
 		}
 		if applicationCount == 0 {
-			return false, fmt.Errorf(i18n.Translate(lang, "general:The organization: %s should have one application at least"), organization.Name)
+			return false, fmt.Errorf(i18n.Translate(lang, "general:The organization: %s has no application yet, users can only be added after an application is created in it"), organization.Name)
 		}
 	}
 
 	if organization.Name == "built-in" && !organization.HasPrivilegeConsent && user.Name != "admin" {
-		return false, errors.New(i18n.Translate(lang, "organization:adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option."))
+		return false, errors.New(i18n.Translate(lang, "organization:adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option."))
 	}
 
 	if user.Avatar == "" {
@@ -1626,7 +1626,21 @@ func GetUserInfo(user *User, scope string, aud string, host string) (*Userinfo, 
 	return &resp, nil
 }
 
+// IsUserProviderField tells whether a provider type has its own user column, the type of a provider is free text
+// and must never name another column
+func IsUserProviderField(providerType string) bool {
+	for _, field := range userProviderFields {
+		if strings.EqualFold(field, providerType) {
+			return true
+		}
+	}
+	return false
+}
+
 func LinkUserAccount(user *User, field string, value string) (bool, error) {
+	if !IsUserProviderField(field) {
+		return false, fmt.Errorf("the provider type: %s can't be linked to a user", field)
+	}
 	return SetUserField(user, field, value)
 }
 

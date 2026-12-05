@@ -30,6 +30,7 @@ import {FaceIdTable} from "@/components/user/FaceIdTable";
 import {CropperDivModal, UserImageField} from "@/components/user/CropperDivModal";
 import {ThirdPartyLogins} from "@/components/user/OAuthWidget";
 import {AccountItemRow, AccountItemsProvider} from "@/components/user/AccountItemRow";
+import {DisableMfaButton} from "@/components/user/DisableMfaButton";
 import {EnableMfaButton} from "@/components/user/EnableMfaButton";
 import {TotpMfaType} from "@/components/auth/mfa/constants";
 import {MfaItemsTable} from "@/components/auth/mfa/MfaItemsTable";
@@ -75,8 +76,9 @@ const ADDRESS_TAGS = [
 export default function UserEditPage({self}: {self?: boolean} = {}) {
   const params = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const {account, accessToken, reload: reloadAccount} = useAccount();
-  const returnUrl = new URLSearchParams(useLocation().search).get("returnUrl") ?? "";
+  const returnUrl = new URLSearchParams(location.search).get("returnUrl") ?? "";
   // "/account" edits the signed-in user, every other route takes the name from the URL
   const organizationName = self ? account?.owner ?? "" : params.organizationName ?? "";
   const userName = self ? account?.name ?? "" : params.userName ?? "";
@@ -89,7 +91,6 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
   };
   const [organization, setOrganization] = React.useState<any>({});
   const [mfaItems, setMfaItems] = React.useState<any[]>([]);
-  const [removingMfa, setRemovingMfa] = React.useState(false);
   // the signup application drives the 3rd-party login rows and the reset-code flow
   const [application, setApplication] = React.useState<any>(null);
   const [applicationLoaded, setApplicationLoaded] = React.useState(false);
@@ -118,6 +119,33 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
     deps: [organizationName, userName],
   });
   const affiliation = useAffiliation(application, user);
+  // users in built-in are global admins, so the server refuses new ones until the
+  // organization allows it; say so before the form is filled in, not after saving
+  const [builtInOrganization, setBuiltInOrganization] = React.useState<any>(null);
+  const addingToBuiltIn = mode === "add" && user?.owner === "built-in";
+  React.useEffect(() => {
+    if (!addingToBuiltIn) {
+      return;
+    }
+    OrganizationBackend.getOrganization("admin", "built-in").then((res: any) => {
+      if (res.status === "ok" && res.data) {
+        setBuiltInOrganization(res.data);
+      }
+    });
+  }, [addingToBuiltIn]);
+
+  const allowBuiltInUsers = async() => {
+    const res: any = await OrganizationBackend.updateOrganization("admin", "built-in", {
+      ...builtInOrganization,
+      hasPrivilegeConsent: true,
+    });
+    if (res.status === "ok") {
+      setBuiltInOrganization({...builtInOrganization, hasPrivilegeConsent: true});
+      Setting.showMessage("success", i18next.t("general:Successfully saved"));
+    } else {
+      Setting.showMessage("error", res.msg);
+    }
+  };
 
   React.useEffect(() => {
     setMfaItems(user?.multiFactorAuths ?? []);
@@ -275,20 +303,6 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
         Setting.showMessage("error", res.msg);
       }
     });
-  };
-
-  const deleteMfa = () => {
-    setRemovingMfa(true);
-    return MfaBackend.DeleteMfa({owner: user.owner, name: user.name})
-      .then((res: any) => {
-        if (res.status === "ok") {
-          Setting.showMessage("success", i18next.t("general:Successfully deleted"));
-          setMfaItems(res.data ?? []);
-        } else {
-          Setting.showMessage("error", i18next.t("general:Failed to delete"));
-        }
-      })
-      .finally(() => setRemovingMfa(false));
   };
 
   const verifyIdentification = () => {
@@ -1055,16 +1069,13 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
           </div>
           <div className="flex gap-2">
             {mfaItems.some((item: any) => item.enabled) ? (
-              <ConfirmButton
-                variant="destructive"
-                size="sm"
-                loading={removingMfa}
-                title={`${i18next.t("general:Sure to disable")}?`}
-                description={i18next.t("mfa:Multi-factor authentication")}
-                onConfirm={deleteMfa}
-              >
-                {i18next.t("general:Disable")}
-              </ConfirmButton>
+              <DisableMfaButton
+                user={user}
+                organization={userOrganization}
+                isSelf={isSelf}
+                mfaItems={mfaItems}
+                onDisabled={setMfaItems}
+              />
             ) : null}
           </div>
         </div>
@@ -1227,6 +1238,40 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
       onSave={save}
       saving={saving}
     >
+      {addingToBuiltIn && builtInOrganization && !builtInOrganization.hasPrivilegeConsent ? (
+        <Alert variant="warning" className="mb-4">
+          <AlertTitle>{i18next.t("user:Users in built-in are global administrators")}</AlertTitle>
+          <AlertDescription>
+            <p>
+              {i18next.t(
+                "user:A user in the built-in organization can manage every organization, application and user of this Casdoor, so adding users to built-in is turned off. To let a colleague manage your own users and applications, create an organization and add them to it as an admin (turn on \"Is admin\").",
+              )}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" asChild>
+                <Link to="/organizations">{i18next.t("user:Create an organization instead")}</Link>
+              </Button>
+              <ConfirmButton
+                size="sm"
+                variant="outline"
+                destructive={false}
+                title={i18next.t("user:Allow adding global administrators?")}
+                description={i18next.t(
+                  "user:This turns on \"Has privilege consent\" for the built-in organization. Every user you add to built-in will be able to manage this whole Casdoor.",
+                )}
+                onConfirm={allowBuiltInUsers}
+              >
+                {i18next.t("user:Allow adding users to built-in")}
+              </ConfirmButton>
+              <Button size="sm" variant="ghost" asChild>
+                <a href="https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself" target="_blank" rel="noreferrer">
+                  {i18next.t("general:Learn more")}
+                </a>
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {isSelf && isGlobalAdmin && user.needUpdatePassword ? (
         <Alert variant="warning" className="mb-4">
           <AlertTitle>{i18next.t("user:You need to update your password")}</AlertTitle>

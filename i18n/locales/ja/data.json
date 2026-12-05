@@ -33,7 +33,6 @@
     "The provider: %s does not exist": "プロバイダ「%s」は存在しません",
     "The provider: %s is not enabled for the application": "プロバイダー：%sはアプリケーションでは有効化されていません",
     "Unauthorized operation": "不正操作",
-    "Unknown authentication type (not password or provider), form = %s": "不明な認証タイプ（パスワードまたはプロバイダーではない）フォーム=%s",
     "User's tag: %s is not listed in the application's tags": "ユーザータグ「%s」はアプリケーションのタグに含まれていません",
     "UserCode Expired": "ユーザーコードの有効期限が切れています",
     "UserCode Invalid": "ユーザーコードが無効です",
@@ -41,7 +40,11 @@
     "the organization: %s is not found": "組織「%s」が見つかりません",
     "The user: %s is not allowed to sign in to the application: %s by the permissions of the organization: %s": "ユーザー: %s はアプリケーション: %s へのサインインを組織: %s の権限で許可されていません",
     "This application can only be signed in to from a trusted device, install the Casdoor device agent and enroll this device": "このアプリには信頼済みデバイスからのみサインインできます。Casdoor デバイスエージェントをインストールしてこのデバイスを登録してください",
-    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator"
+    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "組織のパスワード難読化の設定が正しくありません。管理者に組織設定で修正するよう依頼してください",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "この組織では %s パスワード難読化が有効です。ログインページからサインインするか、API を呼び出す前にパスワードを暗号化してください",
+    "The sign-in with %s has expired or was already used, please sign in again": "%s によるサインインの有効期限が切れたか、すでに使用されています。もう一度サインインしてください",
+    "Unknown authentication type (not password or provider)": "不明な認証タイプ（パスワードまたはプロバイダーではない）"
   },
   "cas": {
     "Service %s and %s do not match": "サービス%sと%sは一致しません"
@@ -145,7 +148,9 @@
     "Wrong userId": "無効なユーザーIDです",
     "don't support captchaProvider: ": "captchaProviderをサポートしないでください",
     "this operation is not allowed in demo mode": "この操作はデモモードでは許可されていません",
-    "this operation requires administrator to perform": "この操作は管理者権限が必要です"
+    "this operation requires administrator to perform": "この操作は管理者権限が必要です",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "組織 %s にはまだアプリケーションがありません。この組織でアプリケーションを作成してからユーザーを追加してください",
+    "The verification code has expired or has already been used, please get a new code": "認証コードの有効期限が切れたか、すでに使用されています。新しいコードを取得してください"
   },
   "invitation": {
     "Invitation %s does not exist": "招待 %s は存在しません"
@@ -166,7 +171,9 @@
     "Only admin can modify the %s.": "管理者のみが%sを変更できます。",
     "The %s is immutable.": "%sは不変です。",
     "Unknown modify rule %s.": "未知の変更ルール%s。",
-    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "「built-in」（組み込み）組織への新しいユーザーの追加は現在無効になっています。注意：「built-in」組織のすべてのユーザーは、Semi のグローバル管理者です。ドキュメントを参照してください：https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself。「built-in」組織のユーザーを作成したい場合は、組織の設定ページに移動し、「特権同意を持つ」オプションを有効にしてください。"
+    "The %s password obfuscator key should be %d hexadecimal characters": "%s パスワード難読化のキーは %d 桁の16進数文字である必要があります",
+    "Unsupported password obfuscator: %s": "サポートされていないパスワード難読化方式：%s",
+    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "「built-in」（組み込み）組織への新しいユーザーの追加は現在無効になっています。注意：「built-in」組織のすべてのユーザーは、Semi のグローバル管理者です。ドキュメントを参照してください：https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself。「built-in」組織のユーザーを作成したい場合は、組織の設定ページに移動し、「特権同意を持つ」オプションを有効にしてください。"
   },
   "permission": {
     "The permission: \"%s\" doesn't exist": "権限「%s」は存在しません"
@@ -271,7 +278,9 @@
     "The token is not a step-up token": "このトークンはステップアップトークンではありません",
     "The user has no recovery codes": "ユーザーにはリカバリーコードがありません",
     "The user has not enabled the MFA type: %s": "ユーザーは MFA 方式 %s を有効にしていません",
-    "This code has already been used, please wait for the next one": "このコードは使用済みです。次のコードを待ってください"
+    "This code has already been used, please wait for the next one": "このコードは使用済みです。次のコードを待ってください",
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "パスワード、認証アプリのコード、またはリカバリーコードで本人確認をしてください",
+    "Please enter the verification code": "確認コードを入力してください"
   },
   "enterprise": {
     "The device: %s doesn't exist": "デバイス: %s は存在しません",

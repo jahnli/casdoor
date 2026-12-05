@@ -728,6 +728,9 @@ func getUserByProvider(organization string, provider *object.Provider, providerI
 	if provider.Category == "SAML" {
 		return object.GetUserByFields(organization, providerId)
 	}
+	if !object.IsUserProviderField(provider.Type) {
+		return nil, nil
+	}
 
 	user, err := object.GetUserByField(organization, provider.Type, providerId)
 	if err != nil || user != nil {
@@ -763,6 +766,10 @@ func linkUserByProvider(user *object.User, provider *object.Provider, providerId
 	if object.IsFlexibleCustomProvider(provider.Type) {
 		return object.LinkFlexibleCustomAccount(user, provider.Name, providerId)
 	}
+	// a SAML provider without a column of its own, such as Keycloak, finds its users by the NameID
+	if !object.IsUserProviderField(provider.Type) {
+		return false, nil
+	}
 	return object.LinkUserAccount(user, provider.Type, providerId)
 }
 
@@ -790,7 +797,11 @@ func signinToUserOrganization(authForm *form.AuthForm) error {
 		return nil
 	}
 	organization, username := util.GetOwnerAndNameFromIdNoCheck(authForm.Username)
-	if organization == "" || username == "" || organization == object.CasdoorOrganization {
+	if organization == "" || username == "" {
+		return nil
+	}
+	if organization == object.CasdoorOrganization {
+		authForm.Username = username
 		return nil
 	}
 
@@ -1061,7 +1072,11 @@ func (c *ApiController) Login() {
 			if application.OrganizationObj != nil {
 				password, err = util.GetUnobfuscatedPassword(application.OrganizationObj.PasswordObfuscatorType, application.OrganizationObj.PasswordObfuscatorKey, authForm.Password)
 				if err != nil {
-					c.ResponseError(err.Error())
+					if errors.Is(err, util.ErrInvalidPasswordCipher) {
+						c.ResponseError(fmt.Sprintf(c.T("auth:The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API"), application.OrganizationObj.PasswordObfuscatorType))
+					} else {
+						c.ResponseError(c.T("auth:The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings"))
+					}
 					return
 				}
 			}
@@ -1220,6 +1235,14 @@ func (c *ApiController) Login() {
 			// https://github.com/golang/oauth2/issues/123#issuecomment-103715338
 			token, err = idProvider.GetToken(authForm.Code)
 			if err != nil {
+				if strings.Contains(err.Error(), "invalid_grant") {
+					providerName := provider.Type
+					if strings.HasPrefix(provider.Type, "Custom") && provider.DisplayName != "" {
+						providerName = provider.DisplayName
+					}
+					c.ResponseError(fmt.Sprintf(c.T("auth:The sign-in with %s has expired or was already used, please sign in again"), providerName))
+					return
+				}
 				c.ResponseError(err.Error())
 				return
 			}
@@ -1686,8 +1709,12 @@ func (c *ApiController) Login() {
 			resp = c.HandleLoggedIn(application, user, &authForm)
 
 			c.Ctx.Input.SetParam("recordUserId", user.GetId())
+		} else if authForm.Code != "" {
+			// the second step of a provider sign-in whose session is gone, e.g. finished in another tab
+			c.ResponseError(c.T("auth:Please sign in again"))
+			return
 		} else {
-			c.ResponseError(fmt.Sprintf(c.T("auth:Unknown authentication type (not password or provider), form = %s"), util.StructToJson(authForm)))
+			c.ResponseError(c.T("auth:Unknown authentication type (not password or provider)"))
 			return
 		}
 	}

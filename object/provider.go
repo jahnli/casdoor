@@ -63,11 +63,12 @@ type Provider struct {
 	Content    string `xorm:"mediumtext" json:"content"` // If provider type is WeChat, Content means QRCode string by Base64 encoding
 	Receiver   string `xorm:"varchar(100)" json:"receiver"`
 
-	RegionId     string `xorm:"varchar(100)" json:"regionId"`
-	SignName     string `xorm:"varchar(100)" json:"signName"`
-	TemplateCode string `xorm:"varchar(100)" json:"templateCode"`
-	BodyTemplate string `xorm:"mediumtext" json:"bodyTemplate"` // If provider type is Custom HTTP SMS, BodyTemplate is the request body with {phoneNumber}, {code} and {content} placeholders
-	AppId        string `xorm:"varchar(100)" json:"appId"`
+	RegionId       string `xorm:"varchar(100)" json:"regionId"`
+	SignName       string `xorm:"varchar(100)" json:"signName"`
+	TemplateCode   string `xorm:"varchar(100)" json:"templateCode"`
+	TemplateParams string `xorm:"varchar(100)" json:"templateParams"` // If provider type is Tencent Cloud SMS, TemplateParams lists the template parameters in order, e.g. "code,minutes"
+	BodyTemplate   string `xorm:"mediumtext" json:"bodyTemplate"`     // If provider type is Custom HTTP SMS, BodyTemplate is the request body with {phoneNumber}, {code} and {content} placeholders
+	AppId          string `xorm:"varchar(100)" json:"appId"`
 
 	Endpoint         string `xorm:"varchar(1000)" json:"endpoint"`
 	IntranetEndpoint string `xorm:"varchar(100)" json:"intranetEndpoint"`
@@ -314,6 +315,9 @@ func UpdateProvider(id string, provider *Provider) (bool, error) {
 	if err := validateAuditProvider(provider); err != nil {
 		return false, err
 	}
+	if err := normalizeSmsTemplateParams(provider); err != nil {
+		return false, err
+	}
 
 	if name != provider.Name {
 		err = checkProviderNameAvailable(provider, owner, name)
@@ -385,6 +389,9 @@ func AddProvider(provider *Provider) (bool, error) {
 	}
 
 	if err := validateAuditProvider(provider); err != nil {
+		return false, err
+	}
+	if err := normalizeSmsTemplateParams(provider); err != nil {
 		return false, err
 	}
 

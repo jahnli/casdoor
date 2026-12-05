@@ -280,7 +280,9 @@
     "We will send a code to": "We will send a code to",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first",
     "the proof token expires in {seconds} seconds and can be redeemed once": "the proof token expires in {seconds} seconds and can be redeemed once",
-    "Deleted": "Deleted"
+    "Deleted": "Deleted",
+    "Group - Tooltip": "Apps with the same group are shown together under one heading on the Apps page. Groups follow the order of their first app. Leave empty to list the app under Other apps",
+    "Other apps": "Other apps"
   },
   "cert": {
     "Access secret": "Access secret",
@@ -1008,7 +1010,9 @@
     "Your phone is": "Your phone is",
     "preferred": "preferred",
     "Approve": "Approve",
-    "The sign-in request has expired": "The sign-in request has expired"
+    "The sign-in request has expired": "The sign-in request has expired",
+    "Authenticator code": "Authenticator code",
+    "Confirm it is you to disable multi-factor authentication": "Confirm it is you to disable multi-factor authentication"
   },
   "model": {
     "Advanced Editor": "Advanced Editor",
@@ -1045,7 +1049,7 @@
     "Follow global theme": "Follow global theme",
     "Has privilege consent": "Has privilege consent",
     "Has privilege consent - Tooltip": "Prevent adding users for built-in organization if HasPrivilegeConsent is false",
-    "Has privilege consent warning": "Adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Semi. Refer to the docs: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.",
+    "Has privilege consent warning": "Adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Semi. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.",
     "Is profile public": "Is profile public",
     "Is profile public - Tooltip": "After being closed, only global administrators or users in the same organization can access the user's profile page",
     "Kerberos KDC host": "Kerberos KDC host",
@@ -1348,7 +1352,9 @@
     "UserInfo URL - Tooltip": "Custom OAuth UserInfo URL",
     "Web": "Web",
     "admin (Shared)": "admin (Shared)",
-    "Action - Tooltip": "The action installed from the Marketplace whose code this provider runs"
+    "Action - Tooltip": "The action installed from the Marketplace whose code this provider runs",
+    "Template parameters": "Template parameters",
+    "Template parameters - Tooltip": "Parameters of the Tencent Cloud SMS template in order ({1}, {2}, ...), separated by commas. Supported: code (the verification code) and minutes (how long the code is valid, in minutes), e.g. code,minutes. Leave empty if the template only has the code"
   },
   "record": {
     "Is triggered": "Is triggered",
@@ -1429,7 +1435,9 @@
     "Allowed custom HTML elements": "Allowed custom HTML elements",
     "Allowed custom HTML elements - Tooltip": "Elements, e.g. iframe and video, that organization admins may use in the custom HTML of applications besides the built-in layout and text elements. script cannot be added, the src of these elements has to start with an allowed URL",
     "Default Email provider": "Default Email provider",
-    "Default Email provider - Tooltip": "A global Email provider used by the applications that do not list an Email provider of their own, e.g. for their verification codes. An application's own Email provider always comes first"
+    "Default Email provider - Tooltip": "A global Email provider used by the applications that do not list an Email provider of their own, e.g. for their verification codes. An application's own Email provider always comes first",
+    "Default Storage provider": "Default Storage provider",
+    "Default Storage provider - Tooltip": "A global Storage provider used by the applications that do not list a Storage provider of their own, e.g. for uploading avatars and logos. An application's own Storage provider always comes first"
   },
   "signup": {
     "Accept": "Accept",
@@ -1792,7 +1800,13 @@
     "Waiting for approval, turn it off to approve the user": "Waiting for approval, turn it off to approve the user",
     "Allow this user to sign in again?": "Allow this user to sign in again?",
     "Email verified": "Email verified",
-    "Forbid this user from signing in?": "Forbid this user from signing in?"
+    "Forbid this user from signing in?": "Forbid this user from signing in?",
+    "Users in built-in are global administrators": "Users in built-in are global administrators",
+    "A user in the built-in organization can manage every organization, application and user of this Casdoor, so adding users to built-in is turned off. To let a colleague manage your own users and applications, create an organization and add them to it as an admin (turn on \"Is admin\").": "A user in the built-in organization can manage every organization, application and user of this Semi, so adding users to built-in is turned off. To let a colleague manage your own users and applications, create an organization and add them to it as an admin (turn on \"Is admin\").",
+    "Create an organization instead": "Create an organization instead",
+    "Allow adding global administrators?": "Allow adding global administrators?",
+    "This turns on \"Has privilege consent\" for the built-in organization. Every user you add to built-in will be able to manage this whole Casdoor.": "This turns on \"Has privilege consent\" for the built-in organization. Every user you add to built-in will be able to manage this whole Semi.",
+    "Allow adding users to built-in": "Allow adding users to built-in"
   },
   "verification": {
     "Is used": "Is used",

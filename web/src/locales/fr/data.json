@@ -246,7 +246,9 @@
     "We will send a code to": "Nous enverrons un code à",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Vous n'avez activé aucune authentification multifacteur acceptée par cette application, configurez-la d'abord sur votre page de compte",
     "the proof token expires in {seconds} seconds and can be redeemed once": "le jeton de preuve expire dans {seconds} secondes et ne peut être utilisé qu'une fois",
-    "Deleted": "Supprimé"
+    "Deleted": "Supprimé",
+    "Group - Tooltip": "Les applications du même groupe sont affichées ensemble sous un même titre sur la page Applications. Les groupes suivent l'ordre de leur première application. Laissez vide pour afficher l'application dans Autres applications",
+    "Other apps": "Autres applications"
   },
   "cert": {
     "Access secret": "Clé d'accès",
@@ -968,7 +970,9 @@
     "Your phone is": "Votre téléphone est",
     "preferred": "préféré",
     "Approve": "Approuver",
-    "The sign-in request has expired": "La demande de connexion a expiré"
+    "The sign-in request has expired": "La demande de connexion a expiré",
+    "Authenticator code": "Code d'authentificateur",
+    "Confirm it is you to disable multi-factor authentication": "Confirmez votre identité pour désactiver l'authentification multifacteur"
   },
   "model": {
     "Advanced Editor": "Éditeur avancé",
@@ -1001,7 +1005,7 @@
     "Follow global theme": "Suivre le thème global",
     "Has privilege consent": "A le consentement des privilèges",
     "Has privilege consent - Tooltip": "Empêcher l'ajout d'utilisateurs pour l'organisation intégrée si HasPrivilegeConsent est faux",
-    "Has privilege consent warning": "L'ajout d'un nouvel utilisateur à l'organisation « built-in » (intégrée) est actuellement désactivé. Veuillez noter : Tous les utilisateurs de l'organisation « built-in » sont des administrateurs globaux dans Semi. Consulter la documentation : https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Si vous souhaitez encore créer un utilisateur pour l'organisation « built-in », accédez à la page des paramètres de l'organisation et activez l'option « A le consentement aux privilèges ».",
+    "Has privilege consent warning": "L'ajout d'un nouvel utilisateur à l'organisation « built-in » (intégrée) est actuellement désactivé. Veuillez noter : Tous les utilisateurs de l'organisation « built-in » sont des administrateurs globaux dans Semi. Consulter la documentation : https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Si vous souhaitez encore créer un utilisateur pour l'organisation « built-in », accédez à la page des paramètres de l'organisation et activez l'option « A le consentement aux privilèges ».",
     "Is profile public": "Est-ce que le profil est public ?",
     "Is profile public - Tooltip": "Après sa fermeture, seuls les administrateurs et administratrices globales ou les comptes de la même organisation peuvent accéder à la page de profil de l'utilisateur",
     "Kerberos KDC host": "Hôte KDC Kerberos",
@@ -1285,7 +1289,9 @@
     "UserInfo URL - Tooltip": "URL d'information du compte (UserInfo)",
     "Web": "Client web",
     "admin (Shared)": "admin (Partagé)",
-    "Action - Tooltip": "L'action installée depuis le Marketplace dont ce fournisseur exécute le code"
+    "Action - Tooltip": "L'action installée depuis le Marketplace dont ce fournisseur exécute le code",
+    "Template parameters": "Paramètres du modèle",
+    "Template parameters - Tooltip": "Paramètres du modèle SMS Tencent Cloud dans l'ordre ({1}, {2}, ...), séparés par des virgules. Pris en charge : code (code de vérification) et minutes (validité du code en minutes), par ex. code,minutes. Laissez vide si le modèle ne contient que le code"
   },
   "record": {
     "Is triggered": "Est déclenché",
@@ -1366,7 +1372,9 @@
     "Allowed custom HTML elements": "Éléments autorisés dans le HTML personnalisé",
     "Allowed custom HTML elements - Tooltip": "Éléments, par ex. iframe et video, que les administrateurs d'organisation peuvent utiliser dans le HTML personnalisé des applications en plus des éléments de mise en page et de texte intégrés. script ne peut pas être ajouté ; le src de ces éléments doit commencer par une URL autorisée",
     "Default Email provider": "Fournisseur d'e-mail par défaut",
-    "Default Email provider - Tooltip": "Fournisseur d'e-mail global utilisé par les applications qui n'ont pas leur propre fournisseur d'e-mail, par exemple pour les codes de vérification. Le fournisseur d'e-mail propre à une application est toujours prioritaire"
+    "Default Email provider - Tooltip": "Fournisseur d'e-mail global utilisé par les applications qui n'ont pas leur propre fournisseur d'e-mail, par exemple pour les codes de vérification. Le fournisseur d'e-mail propre à une application est toujours prioritaire",
+    "Default Storage provider": "Fournisseur de stockage par défaut",
+    "Default Storage provider - Tooltip": "Fournisseur de stockage global utilisé par les applications qui n'ont pas leur propre fournisseur de stockage, par exemple pour téléverser les avatars et les logos. Le fournisseur de stockage propre à une application est toujours prioritaire"
   },
   "signup": {
     "Accept": "Accepter",

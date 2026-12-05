@@ -246,7 +246,9 @@
     "We will send a code to": "コードの送信先:",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "このアプリが受け付ける多要素認証が有効になっていません。先にアカウントページで設定してください",
     "the proof token expires in {seconds} seconds and can be redeemed once": "証明トークンは {seconds} 秒後に失効し、1 回だけ使えます",
-    "Deleted": "削除済み"
+    "Deleted": "削除済み",
+    "Group - Tooltip": "同じグループのアプリはアプリページで一つの見出しの下にまとめて表示されます。グループの順序は各グループの最初のアプリの順序に従います。空欄の場合は「その他のアプリ」に表示されます",
+    "Other apps": "その他のアプリ"
   },
   "cert": {
     "Access secret": "アクセスシークレット",
@@ -968,7 +970,9 @@
     "Your phone is": "あなたの電話は",
     "preferred": "優先",
     "Approve": "承認",
-    "The sign-in request has expired": "サインイン要求の有効期限が切れました"
+    "The sign-in request has expired": "サインイン要求の有効期限が切れました",
+    "Authenticator code": "認証アプリのコード",
+    "Confirm it is you to disable multi-factor authentication": "多要素認証を無効にするには本人確認が必要です"
   },
   "model": {
     "Advanced Editor": "詳細エディター",
@@ -1001,7 +1005,7 @@
     "Follow global theme": "グローバルテーマに従ってください",
     "Has privilege consent": "権限同意あり",
     "Has privilege consent - Tooltip": "HasPrivilegeConsentがfalseの場合、組み込み組織にユーザーを追加できません",
-    "Has privilege consent warning": "「built-in」（組み込み）組織への新しいユーザーの追加は現在無効になっています。注意：「built-in」組織のすべてのユーザーは、Semi のグローバル管理者です。ドキュメントを参照してください：https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself。「built-in」組織のユーザーを作成したい場合は、組織の設定ページに移動し、「特権同意を持つ」オプションを有効にしてください。",
+    "Has privilege consent warning": "「built-in」（組み込み）組織への新しいユーザーの追加は現在無効になっています。注意：「built-in」組織のすべてのユーザーは、Semi のグローバル管理者です。ドキュメントを参照してください：https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself。「built-in」組織のユーザーを作成したい場合は、組織の設定ページに移動し、「特権同意を持つ」オプションを有効にしてください。",
     "Is profile public": "プロフィールは公開されていますか？",
     "Is profile public - Tooltip": "閉鎖された後、グローバル管理者または同じ組織のユーザーだけがユーザーのプロファイルページにアクセスできます",
     "Kerberos KDC host": "Kerberos KDC ホスト",
@@ -1285,7 +1289,9 @@
     "UserInfo URL - Tooltip": "ユーザー情報URL",
     "Web": "ウェブ",
     "admin (Shared)": "管理者（共有）",
-    "Action - Tooltip": "このプロバイダーがコードを実行する、Marketplace からインストールしたアクション"
+    "Action - Tooltip": "このプロバイダーがコードを実行する、Marketplace からインストールしたアクション",
+    "Template parameters": "テンプレートパラメータ",
+    "Template parameters - Tooltip": "Tencent Cloud SMSテンプレートのパラメータを順番（{1}、{2}、...）にカンマ区切りで指定します。code（認証コード）とminutes（コードの有効期間、分）に対応。例：code,minutes。テンプレートがコードのみの場合は空欄にします"
   },
   "record": {
     "Is triggered": "トリガーされました",
@@ -1366,7 +1372,9 @@
     "Allowed custom HTML elements": "カスタムHTMLで許可する要素",
     "Allowed custom HTML elements - Tooltip": "組織管理者がアプリケーションのカスタムHTMLで、組み込みのレイアウト・テキスト要素以外に使える要素（例：iframe、video）。scriptは追加できません。これらの要素のsrcは許可されたURLで始まる必要があります",
     "Default Email provider": "デフォルトのメールプロバイダー",
-    "Default Email provider - Tooltip": "独自のメールプロバイダーを設定していないアプリケーションが、確認コードなどの送信に使うグローバルなメールプロバイダー。アプリケーション自身のメールプロバイダーが常に優先されます"
+    "Default Email provider - Tooltip": "独自のメールプロバイダーを設定していないアプリケーションが、確認コードなどの送信に使うグローバルなメールプロバイダー。アプリケーション自身のメールプロバイダーが常に優先されます",
+    "Default Storage provider": "デフォルトのストレージプロバイダー",
+    "Default Storage provider - Tooltip": "独自のストレージプロバイダーを設定していないアプリケーションが、アバターやロゴなどのアップロードに使うグローバルなストレージプロバイダーです。アプリケーション自身のストレージプロバイダーが常に優先されます"
   },
   "signup": {
     "Accept": "受け入れる",

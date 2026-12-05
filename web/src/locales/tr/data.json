@@ -246,7 +246,9 @@
     "We will send a code to": "Kodu şuraya göndereceğiz:",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Bu uygulamanın kabul ettiği hiçbir çok faktörlü kimlik doğrulamayı etkinleştirmediniz, lütfen önce hesap sayfanızda ayarlayın",
     "the proof token expires in {seconds} seconds and can be redeemed once": "kanıt belirtecinin süresi {seconds} saniye içinde dolar ve bir kez kullanılabilir",
-    "Deleted": "Silindi"
+    "Deleted": "Silindi",
+    "Group - Tooltip": "Aynı gruptaki uygulamalar Uygulamalar sayfasında tek bir başlık altında birlikte gösterilir. Gruplar, ilk uygulamalarının sırasını izler. Uygulamayı Diğer uygulamalar altında göstermek için boş bırakın",
+    "Other apps": "Diğer uygulamalar"
   },
   "cert": {
     "Access secret": "Erişim sırrı",
@@ -968,7 +970,9 @@
     "Your phone is": "Telefon numaranız",
     "preferred": "tercih edilen",
     "Approve": "Onayla",
-    "The sign-in request has expired": "Giriş isteğinin süresi doldu"
+    "The sign-in request has expired": "Giriş isteğinin süresi doldu",
+    "Authenticator code": "Kimlik doğrulayıcı kodu",
+    "Confirm it is you to disable multi-factor authentication": "Çok faktörlü kimlik doğrulamayı kapatmak için kimliğinizi doğrulayın"
   },
   "model": {
     "Advanced Editor": "Gelişmiş Düzenleyici",
@@ -1001,7 +1005,7 @@
     "Follow global theme": "Küresel temayı takip et",
     "Has privilege consent": "Ayrıcalık onayı var",
     "Has privilege consent - Tooltip": "HasPrivilegeConsent yanlış ise yerleşik organizasyona kullanıcı eklemeyi engelle",
-    "Has privilege consent warning": "'built-in' (yerleşik) organizasyona yeni bir kullanıcı ekleme şu anda devre dışı bırakılmıştır. Not: 'built-in' organizasyonundaki tüm kullanıcılar Semi'da genel yöneticilerdir. Belgelere bakın: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Hala 'built-in' organizasyonu için bir kullanıcı oluşturmak isterseniz, organizasyonun ayarları sayfasına gidin ve 'Yetki onayı var' seçeneğini etkinleştirin.",
+    "Has privilege consent warning": "'built-in' (yerleşik) organizasyona yeni bir kullanıcı ekleme şu anda devre dışı bırakılmıştır. Not: 'built-in' organizasyonundaki tüm kullanıcılar Semi'da genel yöneticilerdir. Belgelere bakın: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Hala 'built-in' organizasyonu için bir kullanıcı oluşturmak isterseniz, organizasyonun ayarları sayfasına gidin ve 'Yetki onayı var' seçeneğini etkinleştirin.",
     "Is profile public": "Profil genel mi",
     "Is profile public - Tooltip": "Kapatıldıktan sonra, yalnızca küresel yöneticiler veya aynı organizasyondaki kullanıcılar kullanıcının profil sayfasına erişebilir",
     "Kerberos KDC host": "Kerberos KDC sunucusu",
@@ -1285,7 +1289,9 @@
     "UserInfo URL - Tooltip": "Kullanıcı Bilgisi URL'si",
     "Web": "Web istemcisi",
     "admin (Shared)": "yönetici (Paylaşılan)",
-    "Action - Tooltip": "Bu sağlayıcının kodunu çalıştırdığı, Marketplace'ten yüklenen eylem"
+    "Action - Tooltip": "Bu sağlayıcının kodunu çalıştırdığı, Marketplace'ten yüklenen eylem",
+    "Template parameters": "Şablon parametreleri",
+    "Template parameters - Tooltip": "Tencent Cloud SMS şablonunun parametreleri sırasıyla ({1}, {2}, ...), virgülle ayrılmış. Desteklenenler: code (doğrulama kodu) ve minutes (kodun dakika cinsinden geçerlilik süresi), örn. code,minutes. Şablonda yalnızca kod varsa boş bırakın"
   },
   "record": {
     "Is triggered": "Tetiklendi mi",
@@ -1366,7 +1372,9 @@
     "Allowed custom HTML elements": "Özel HTML'de izin verilen öğeler",
     "Allowed custom HTML elements - Tooltip": "Kuruluş yöneticilerinin uygulamaların özel HTML'inde yerleşik düzen ve metin öğelerine ek olarak kullanabileceği öğeler, ör. iframe ve video. script eklenemez; bu öğelerin src değeri izin verilen bir URL ile başlamalıdır",
     "Default Email provider": "Varsayılan e-posta sağlayıcısı",
-    "Default Email provider - Tooltip": "Kendi e-posta sağlayıcısı olmayan uygulamaların doğrulama kodları gibi e-postalar için kullandığı genel e-posta sağlayıcısı. Uygulamanın kendi e-posta sağlayıcısı her zaman önceliklidir"
+    "Default Email provider - Tooltip": "Kendi e-posta sağlayıcısı olmayan uygulamaların doğrulama kodları gibi e-postalar için kullandığı genel e-posta sağlayıcısı. Uygulamanın kendi e-posta sağlayıcısı her zaman önceliklidir",
+    "Default Storage provider": "Varsayılan depolama sağlayıcısı",
+    "Default Storage provider - Tooltip": "Kendi depolama sağlayıcısı olmayan uygulamaların avatar ve logo yüklemek gibi işler için kullandığı genel depolama sağlayıcısı. Uygulamanın kendi depolama sağlayıcısı her zaman önceliklidir"
   },
   "signup": {
     "Accept": "Kabul Et",

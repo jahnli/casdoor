@@ -33,7 +33,6 @@
     "The provider: %s does not exist": "Sağlayıcı: %s mevcut değil",
     "The provider: %s is not enabled for the application": "Provider: %s bu uygulama için etkin değil",
     "Unauthorized operation": "Yetkisiz işlem",
-    "Unknown authentication type (not password or provider), form = %s": "Bilinmeyen kimlik doğrulama türü (şifre veya provider değil), form = %s",
     "User's tag: %s is not listed in the application's tags": "Kullanıcı etiketi: %s uygulamanın etiketlerinde listelenmiyor",
     "UserCode Expired": "Kullanıcı Kodu Süresi Doldu",
     "UserCode Invalid": "Kullanıcı Kodu Geçersiz",
@@ -41,7 +40,11 @@
     "the organization: %s is not found": "Organizasyon: %s bulunamadı",
     "The user: %s is not allowed to sign in to the application: %s by the permissions of the organization: %s": "Kullanıcı: %s, uygulama: %s için oturum açamaz, kuruluş: %s izinleri buna izin vermiyor",
     "This application can only be signed in to from a trusted device, install the Casdoor device agent and enroll this device": "Bu uygulamaya yalnızca güvenilir bir cihazdan giriş yapılabilir, Casdoor cihaz aracısını yükleyin ve bu cihazı kaydedin",
-    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator"
+    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Kuruluşun parola gizleyicisi yanlış yapılandırılmış, lütfen yöneticiden kuruluş ayarlarında düzeltmesini isteyin",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Parola, kuruluşun %s parola gizleyicisiyle şifrelenmelidir. Lütfen giriş sayfasından oturum açın veya API'yi çağırmadan önce parolayı şifreleyin",
+    "The sign-in with %s has expired or was already used, please sign in again": "%s ile oturum açma işleminin süresi doldu veya zaten kullanıldı, lütfen tekrar oturum açın",
+    "Unknown authentication type (not password or provider)": "Bilinmeyen kimlik doğrulama türü (şifre veya provider değil)"
   },
   "cas": {
     "Service %s and %s do not match": "Servis %s ve %s eşleşmiyor"
@@ -145,7 +148,9 @@
     "Wrong userId": "Yanlış kullanıcı kimliği",
     "don't support captchaProvider: ": "captchaProvider desteklenmiyor: ",
     "this operation is not allowed in demo mode": "bu işlem demo modunda izin verilmiyor",
-    "this operation requires administrator to perform": "bu işlem yönetici tarafından gerçekleştirilmelidir"
+    "this operation requires administrator to perform": "bu işlem yönetici tarafından gerçekleştirilmelidir",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "Kuruluş: %s henüz hiçbir uygulamaya sahip değil, kullanıcılar ancak içinde bir uygulama oluşturulduktan sonra eklenebilir",
+    "The verification code has expired or has already been used, please get a new code": "Doğrulama kodunun süresi dolmuş veya kod zaten kullanılmış, lütfen yeni bir kod alın"
   },
   "invitation": {
     "Invitation %s does not exist": "Davetiye %s mevcut değil"
@@ -166,7 +171,9 @@
     "Only admin can modify the %s.": "Yalnızca yönetici %s değiştirebilir.",
     "The %s is immutable.": "%s değiştirilemez.",
     "Unknown modify rule %s.": "Bilinmeyen değiştirme kuralı %s.",
-    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "'built-in' (yerleşik) organizasyona yeni bir kullanıcı ekleme şu anda devre dışı bırakılmıştır. Not: 'built-in' organizasyonundaki tüm kullanıcılar Semi'da genel yöneticilerdir. Belgelere bakın: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Hala 'built-in' organizasyonu için bir kullanıcı oluşturmak isterseniz, organizasyonun ayarları sayfasına gidin ve 'Yetki onayı var' seçeneğini etkinleştirin."
+    "The %s password obfuscator key should be %d hexadecimal characters": "%s parola gizleyici anahtarı %d onaltılık karakter olmalıdır",
+    "Unsupported password obfuscator: %s": "Desteklenmeyen parola gizleyici: %s",
+    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "'built-in' (yerleşik) organizasyona yeni bir kullanıcı ekleme şu anda devre dışı bırakılmıştır. Not: 'built-in' organizasyonundaki tüm kullanıcılar Semi'da genel yöneticilerdir. Belgelere bakın: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Hala 'built-in' organizasyonu için bir kullanıcı oluşturmak isterseniz, organizasyonun ayarları sayfasına gidin ve 'Yetki onayı var' seçeneğini etkinleştirin."
   },
   "permission": {
     "The permission: \"%s\" doesn't exist": "İzin: \"%s\" mevcut değil"
@@ -271,7 +278,9 @@
     "The token is not a step-up token": "Belirteç bir adım yükseltme belirteci değil",
     "The user has no recovery codes": "Kullanıcının kurtarma kodu yok",
     "The user has not enabled the MFA type: %s": "Kullanıcı %s MFA türünü etkinleştirmemiş",
-    "This code has already been used, please wait for the next one": "Bu kod zaten kullanıldı, lütfen bir sonrakini bekleyin"
+    "This code has already been used, please wait for the next one": "Bu kod zaten kullanıldı, lütfen bir sonrakini bekleyin",
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "Lütfen parolanız, kimlik doğrulayıcı kodu veya kurtarma kodu ile kimliğinizi doğrulayın",
+    "Please enter the verification code": "Lütfen doğrulama kodunu girin"
   },
   "enterprise": {
     "The device: %s doesn't exist": "Cihaz: %s mevcut değil",

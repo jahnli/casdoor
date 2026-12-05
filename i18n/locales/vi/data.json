@@ -33,7 +33,6 @@
     "The provider: %s does not exist": "Nhà cung cấp: %s không tồn tại",
     "The provider: %s is not enabled for the application": "Nhà cung cấp: %s không được kích hoạt cho ứng dụng",
     "Unauthorized operation": "Hoạt động không được ủy quyền",
-    "Unknown authentication type (not password or provider), form = %s": "Loại xác thực không xác định (không phải mật khẩu hoặc nhà cung cấp), biểu mẫu = %s",
     "User's tag: %s is not listed in the application's tags": "Thẻ của người dùng: %s không nằm trong danh sách thẻ của ứng dụng",
     "UserCode Expired": "Mã người dùng đã hết hạn",
     "UserCode Invalid": "Mã người dùng không hợp lệ",
@@ -41,7 +40,11 @@
     "the organization: %s is not found": "không tìm thấy tổ chức: %s",
     "The user: %s is not allowed to sign in to the application: %s by the permissions of the organization: %s": "Người dùng: %s không được phép đăng nhập vào ứng dụng: %s theo quyền của tổ chức: %s",
     "This application can only be signed in to from a trusted device, install the Casdoor device agent and enroll this device": "Chỉ có thể đăng nhập ứng dụng này từ thiết bị tin cậy, hãy cài đặt Casdoor device agent và đăng ký thiết bị này",
-    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator"
+    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Bộ làm rối mật khẩu của tổ chức bị cấu hình sai, vui lòng yêu cầu quản trị viên sửa trong phần cài đặt tổ chức",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Mật khẩu phải được mã hóa bằng bộ làm rối mật khẩu %s của tổ chức. Vui lòng đăng nhập từ trang đăng nhập hoặc mã hóa mật khẩu trước khi gọi API",
+    "The sign-in with %s has expired or was already used, please sign in again": "Phiên đăng nhập bằng %s đã hết hạn hoặc đã được sử dụng, vui lòng đăng nhập lại",
+    "Unknown authentication type (not password or provider)": "Loại xác thực không xác định (không phải mật khẩu hoặc nhà cung cấp)"
   },
   "cas": {
     "Service %s and %s do not match": "Dịch sang tiếng Việt: Dịch vụ %s và %s không khớp"
@@ -145,7 +148,9 @@
     "Wrong userId": "ID người dùng sai",
     "don't support captchaProvider: ": "không hỗ trợ captchaProvider: ",
     "this operation is not allowed in demo mode": "thao tác này không được phép trong chế độ demo",
-    "this operation requires administrator to perform": "thao tác này yêu cầu quản trị viên thực hiện"
+    "this operation requires administrator to perform": "thao tác này yêu cầu quản trị viên thực hiện",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "Tổ chức: %s chưa có ứng dụng nào, chỉ có thể thêm người dùng sau khi tạo một ứng dụng trong tổ chức này",
+    "The verification code has expired or has already been used, please get a new code": "Mã xác minh đã hết hạn hoặc đã được sử dụng, vui lòng lấy mã mới"
   },
   "invitation": {
     "Invitation %s does not exist": "Lời mời %s không tồn tại"
@@ -166,7 +171,9 @@
     "Only admin can modify the %s.": "Chỉ những người quản trị mới có thể sửa đổi %s.",
     "The %s is immutable.": "%s không thể thay đổi được.",
     "Unknown modify rule %s.": "Quy tắc thay đổi không xác định %s.",
-    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Thêm người dùng mới vào tổ chức 'built-in' (tích hợp sẵn) hiện đang bị vô hiệu hóa. Lưu ý: Tất cả người dùng trong tổ chức 'built-in' đều là quản trị viên toàn cầu trong Semi. Xem tài liệu: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Nếu bạn vẫn muốn tạo người dùng cho tổ chức 'built-in', hãy truy cập trang cài đặt của tổ chức và bật tùy chọn 'Có đồng ý quyền đặc biệt'."
+    "The %s password obfuscator key should be %d hexadecimal characters": "Khóa của bộ làm rối mật khẩu %s phải gồm %d ký tự thập lục phân",
+    "Unsupported password obfuscator: %s": "Bộ làm rối mật khẩu không được hỗ trợ: %s",
+    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Thêm người dùng mới vào tổ chức 'built-in' (tích hợp sẵn) hiện đang bị vô hiệu hóa. Lưu ý: Tất cả người dùng trong tổ chức 'built-in' đều là quản trị viên toàn cầu trong Semi. Xem tài liệu: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Nếu bạn vẫn muốn tạo người dùng cho tổ chức 'built-in', hãy truy cập trang cài đặt của tổ chức và bật tùy chọn 'Có đồng ý quyền đặc biệt'."
   },
   "permission": {
     "The permission: \"%s\" doesn't exist": "Quyền: \"%s\" không tồn tại"
@@ -271,7 +278,9 @@
     "The token is not a step-up token": "Token không phải token step-up",
     "The user has no recovery codes": "Người dùng không có mã khôi phục",
     "The user has not enabled the MFA type: %s": "Người dùng chưa bật loại MFA: %s",
-    "This code has already been used, please wait for the next one": "Mã này đã được dùng, vui lòng chờ mã tiếp theo"
+    "This code has already been used, please wait for the next one": "Mã này đã được dùng, vui lòng chờ mã tiếp theo",
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "Vui lòng xác nhận là bạn bằng mật khẩu, mã ứng dụng xác thực hoặc mã khôi phục",
+    "Please enter the verification code": "Vui lòng nhập mã xác minh"
   },
   "enterprise": {
     "The device: %s doesn't exist": "Thiết bị: %s không tồn tại",

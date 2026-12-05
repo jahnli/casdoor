@@ -246,7 +246,9 @@
     "We will send a code to": "Wir senden einen Code an",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Sie haben keine von dieser Anwendung akzeptierte Multi-Faktor-Authentifizierung aktiviert, bitte richten Sie sie zuerst auf Ihrer Kontoseite ein",
     "the proof token expires in {seconds} seconds and can be redeemed once": "das Nachweis-Token läuft in {seconds} Sekunden ab und kann einmal eingelöst werden",
-    "Deleted": "Gelöscht"
+    "Deleted": "Gelöscht",
+    "Group - Tooltip": "Apps mit derselben Gruppe werden auf der Apps-Seite unter einer gemeinsamen Überschrift angezeigt. Die Gruppen folgen der Reihenfolge ihrer ersten App. Leer lassen, um die App unter Weitere Apps aufzuführen",
+    "Other apps": "Weitere Apps"
   },
   "cert": {
     "Access secret": "Zugriffsschlüssel",
@@ -968,7 +970,9 @@
     "Your phone is": "Ihr Telefon ist",
     "preferred": "bevorzugt",
     "Approve": "Bestätigen",
-    "The sign-in request has expired": "Die Anmeldeanfrage ist abgelaufen"
+    "The sign-in request has expired": "Die Anmeldeanfrage ist abgelaufen",
+    "Authenticator code": "Authenticator-Code",
+    "Confirm it is you to disable multi-factor authentication": "Bestätigen Sie Ihre Identität, um die Multi-Faktor-Authentifizierung zu deaktivieren"
   },
   "model": {
     "Advanced Editor": "Erweiterter Editor",
@@ -1001,7 +1005,7 @@
     "Follow global theme": "Folge dem globalen Theme",
     "Has privilege consent": "Privilegienzustimmung vorhanden",
     "Has privilege consent - Tooltip": "Verhindert das Hinzufügen von Benutzern zur integrierten Organisation, wenn HasPrivilegeConsent false ist.",
-    "Has privilege consent warning": "Das Hinzufügen eines neuen Benutzers zur „built-in'-Organisation ist derzeit deaktiviert. Beachten Sie: Alle Benutzer in der „built-in'-Organisation sind globale Administratoren in Semi. Siehe Dokumentation: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Wenn Sie dennoch einen Benutzer für die „built-in'-Organisation erstellen möchten, gehen Sie zur Einstellungsseite der Organisation und aktivieren Sie die Option „Hat Berechtigungszustimmung'.",
+    "Has privilege consent warning": "Das Hinzufügen eines neuen Benutzers zur „built-in'-Organisation ist derzeit deaktiviert. Beachten Sie: Alle Benutzer in der „built-in'-Organisation sind globale Administratoren in Semi. Siehe Dokumentation: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Wenn Sie dennoch einen Benutzer für die „built-in'-Organisation erstellen möchten, gehen Sie zur Einstellungsseite der Organisation und aktivieren Sie die Option „Hat Berechtigungszustimmung'.",
     "Is profile public": "Ist das Profil öffentlich?",
     "Is profile public - Tooltip": "Nach der Schließung können nur globale Administratoren oder Benutzer in der gleichen Organisation auf die Profilseite des Benutzers zugreifen",
     "Kerberos KDC host": "Kerberos-KDC-Host",
@@ -1285,7 +1289,9 @@
     "UserInfo URL - Tooltip": "Benutzerdefinierte OAuth UserInfo-URL",
     "Web": "Weboberfläche",
     "admin (Shared)": "admin (Gemeinsam)",
-    "Action - Tooltip": "Die aus dem Marketplace installierte Action, deren Code dieser Anbieter ausführt"
+    "Action - Tooltip": "Die aus dem Marketplace installierte Action, deren Code dieser Anbieter ausführt",
+    "Template parameters": "Vorlagenparameter",
+    "Template parameters - Tooltip": "Parameter der Tencent Cloud SMS-Vorlage in Reihenfolge ({1}, {2}, ...), durch Kommas getrennt. Unterstützt: code (Bestätigungscode) und minutes (Gültigkeit des Codes in Minuten), z. B. code,minutes. Leer lassen, wenn die Vorlage nur den Code enthält"
   },
   "record": {
     "Is triggered": "Wurde ausgelöst",
@@ -1366,7 +1372,9 @@
     "Allowed custom HTML elements": "Erlaubte Elemente in benutzerdefiniertem HTML",
     "Allowed custom HTML elements - Tooltip": "Elemente, z. B. iframe und video, die Organisationsadministratoren im benutzerdefinierten HTML von Anwendungen zusätzlich zu den integrierten Layout- und Textelementen verwenden dürfen. script kann nicht hinzugefügt werden, das src dieser Elemente muss mit einer erlaubten URL beginnen",
     "Default Email provider": "Standard-E-Mail-Anbieter",
-    "Default Email provider - Tooltip": "Ein globaler E-Mail-Anbieter für Anwendungen, die keinen eigenen E-Mail-Anbieter haben, z. B. für Bestätigungscodes. Der eigene E-Mail-Anbieter einer Anwendung hat immer Vorrang"
+    "Default Email provider - Tooltip": "Ein globaler E-Mail-Anbieter für Anwendungen, die keinen eigenen E-Mail-Anbieter haben, z. B. für Bestätigungscodes. Der eigene E-Mail-Anbieter einer Anwendung hat immer Vorrang",
+    "Default Storage provider": "Standard-Speicheranbieter",
+    "Default Storage provider - Tooltip": "Ein globaler Speicheranbieter für Anwendungen, die keinen eigenen Speicheranbieter haben, z. B. zum Hochladen von Avataren und Logos. Der eigene Speicheranbieter einer Anwendung hat immer Vorrang"
   },
   "signup": {
     "Accept": "Akzeptieren",

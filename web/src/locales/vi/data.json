@@ -246,7 +246,9 @@
     "We will send a code to": "Chúng tôi sẽ gửi mã đến",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Bạn chưa bật xác thực đa yếu tố nào mà ứng dụng này chấp nhận, hãy thiết lập trong trang tài khoản trước",
     "the proof token expires in {seconds} seconds and can be redeemed once": "token chứng minh hết hạn sau {seconds} giây và chỉ dùng được một lần",
-    "Deleted": "Đã xóa"
+    "Deleted": "Đã xóa",
+    "Group - Tooltip": "Các ứng dụng cùng nhóm được hiển thị chung dưới một tiêu đề trên trang Ứng dụng. Thứ tự các nhóm theo ứng dụng đầu tiên của mỗi nhóm. Để trống để hiển thị ứng dụng trong mục Ứng dụng khác",
+    "Other apps": "Ứng dụng khác"
   },
   "cert": {
     "Access secret": "Bí mật truy cập",
@@ -968,7 +970,9 @@
     "Your phone is": "Số điện thoại của bạn là",
     "preferred": "ưu tiên",
     "Approve": "Đồng ý",
-    "The sign-in request has expired": "Yêu cầu đăng nhập đã hết hạn"
+    "The sign-in request has expired": "Yêu cầu đăng nhập đã hết hạn",
+    "Authenticator code": "Mã ứng dụng xác thực",
+    "Confirm it is you to disable multi-factor authentication": "Xác nhận là bạn để tắt xác thực đa yếu tố"
   },
   "model": {
     "Advanced Editor": "Editor nâng cao",
@@ -1001,7 +1005,7 @@
     "Follow global theme": "Theo giao diện chung",
     "Has privilege consent": "Có sự đồng ý đặc quyền",
     "Has privilege consent - Tooltip": "Ngăn thêm người dùng cho tổ chức tích hợp nếu HasPrivilegeConsent là false",
-    "Has privilege consent warning": "Thêm người dùng mới vào tổ chức 'built-in' (tích hợp sẵn) hiện đang bị vô hiệu hóa. Lưu ý: Tất cả người dùng trong tổ chức 'built-in' đều là quản trị viên toàn cầu trong Semi. Xem tài liệu: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Nếu bạn vẫn muốn tạo người dùng cho tổ chức 'built-in', hãy truy cập trang cài đặt của tổ chức và bật tùy chọn 'Có đồng ý quyền đặc biệt'.",
+    "Has privilege consent warning": "Thêm người dùng mới vào tổ chức 'built-in' (tích hợp sẵn) hiện đang bị vô hiệu hóa. Lưu ý: Tất cả người dùng trong tổ chức 'built-in' đều là quản trị viên toàn cầu trong Semi. Xem tài liệu: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Nếu bạn vẫn muốn tạo người dùng cho tổ chức 'built-in', hãy truy cập trang cài đặt của tổ chức và bật tùy chọn 'Có đồng ý quyền đặc biệt'.",
     "Is profile public": "Hồ sơ có công khai không?",
     "Is profile public - Tooltip": "Sau khi đóng lại, chỉ các quản trị viên toàn cầu hoặc người dùng trong cùng tổ chức mới có thể truy cập trang hồ sơ người dùng",
     "Kerberos KDC host": "Máy chủ KDC Kerberos",
@@ -1285,7 +1289,9 @@
     "UserInfo URL - Tooltip": "Địa chỉ URL của Thông tin người dùng",
     "Web": "Giao diện web",
     "admin (Shared)": "quản trị viên (Chung)",
-    "Action - Tooltip": "Action được cài từ Marketplace mà nhà cung cấp này chạy mã của nó"
+    "Action - Tooltip": "Action được cài từ Marketplace mà nhà cung cấp này chạy mã của nó",
+    "Template parameters": "Tham số mẫu",
+    "Template parameters - Tooltip": "Các tham số của mẫu Tencent Cloud SMS theo thứ tự ({1}, {2}, ...), phân tách bằng dấu phẩy. Hỗ trợ: code (mã xác minh) và minutes (thời hạn của mã, tính bằng phút), ví dụ code,minutes. Để trống nếu mẫu chỉ có mã"
   },
   "record": {
     "Is triggered": "Đã kích hoạt",
@@ -1366,7 +1372,9 @@
     "Allowed custom HTML elements": "Phần tử được phép trong HTML tùy chỉnh",
     "Allowed custom HTML elements - Tooltip": "Các phần tử, ví dụ iframe và video, mà quản trị viên tổ chức có thể dùng trong HTML tùy chỉnh của ứng dụng ngoài các phần tử bố cục và văn bản có sẵn. Không thể thêm script; src của các phần tử này phải bắt đầu bằng một URL được phép",
     "Default Email provider": "Nhà cung cấp email mặc định",
-    "Default Email provider - Tooltip": "Nhà cung cấp email toàn cục dùng cho các ứng dụng chưa có nhà cung cấp email riêng, ví dụ để gửi mã xác minh. Nhà cung cấp email riêng của ứng dụng luôn được ưu tiên"
+    "Default Email provider - Tooltip": "Nhà cung cấp email toàn cục dùng cho các ứng dụng chưa có nhà cung cấp email riêng, ví dụ để gửi mã xác minh. Nhà cung cấp email riêng của ứng dụng luôn được ưu tiên",
+    "Default Storage provider": "Nhà cung cấp lưu trữ mặc định",
+    "Default Storage provider - Tooltip": "Nhà cung cấp lưu trữ toàn cục dùng cho các ứng dụng chưa có nhà cung cấp lưu trữ riêng, ví dụ để tải lên ảnh đại diện và logo. Nhà cung cấp lưu trữ riêng của ứng dụng luôn được ưu tiên"
   },
   "signup": {
     "Accept": "Chấp nhận",

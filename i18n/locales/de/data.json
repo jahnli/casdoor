@@ -33,7 +33,6 @@
     "The provider: %s does not exist": "Der Anbieter: %s existiert nicht",
     "The provider: %s is not enabled for the application": "Der Anbieter: %s ist nicht für die Anwendung aktiviert",
     "Unauthorized operation": "Nicht autorisierte Operation",
-    "Unknown authentication type (not password or provider), form = %s": "Unbekannter Authentifizierungstyp (nicht Passwort oder Anbieter), Formular = %s",
     "User's tag: %s is not listed in the application's tags": "Benutzer-Tag: %s ist nicht in den Tags der Anwendung aufgeführt",
     "UserCode Expired": "Benutzercode abgelaufen",
     "UserCode Invalid": "Benutzercode ungültig",
@@ -41,7 +40,11 @@
     "the organization: %s is not found": "Die Organisation: %s wurde nicht gefunden",
     "The user: %s is not allowed to sign in to the application: %s by the permissions of the organization: %s": "Der Benutzer: %s darf sich nicht bei der Anwendung: %s anmelden, die Berechtigungen der Organisation: %s erlauben es nicht",
     "This application can only be signed in to from a trusted device, install the Casdoor device agent and enroll this device": "Bei dieser Anwendung kann man sich nur von einem vertrauenswürdigen Gerät anmelden, installieren Sie den Casdoor-Geräteagenten und registrieren Sie dieses Gerät",
-    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator"
+    "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator": "This sign-in requires multi-factor authentication, but your account has no email, phone or authenticator to verify, please contact your administrator",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Der Passwortverschleierer der Organisation ist falsch konfiguriert. Bitte bitten Sie den Administrator, ihn in den Organisationseinstellungen zu korrigieren",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Das Passwort muss mit dem %s-Passwortverschleierer der Organisation verschlüsselt werden. Bitte melden Sie sich über die Anmeldeseite an oder verschlüsseln Sie das Passwort vor dem API-Aufruf",
+    "The sign-in with %s has expired or was already used, please sign in again": "Die Anmeldung über %s ist abgelaufen oder wurde bereits verwendet, bitte melden Sie sich erneut an",
+    "Unknown authentication type (not password or provider)": "Unbekannter Authentifizierungstyp (nicht Passwort oder Anbieter)"
   },
   "cas": {
     "Service %s and %s do not match": "Service %s und %s stimmen nicht überein"
@@ -145,7 +148,9 @@
     "Wrong userId": "Falsche Benutzer-ID",
     "don't support captchaProvider: ": "Unterstütze captchaProvider nicht:",
     "this operation is not allowed in demo mode": "Dieser Vorgang ist im Demo-Modus nicht erlaubt",
-    "this operation requires administrator to perform": "Dieser Vorgang erfordert einen Administrator zur Ausführung"
+    "this operation requires administrator to perform": "Dieser Vorgang erfordert einen Administrator zur Ausführung",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "Die Organisation: %s hat noch keine Anwendung. Benutzer können erst hinzugefügt werden, nachdem darin eine Anwendung erstellt wurde",
+    "The verification code has expired or has already been used, please get a new code": "Der Bestätigungscode ist abgelaufen oder wurde bereits verwendet, bitte fordern Sie einen neuen Code an"
   },
   "invitation": {
     "Invitation %s does not exist": "Einladung %s existiert nicht"
@@ -166,7 +171,9 @@
     "Only admin can modify the %s.": "Nur der Administrator kann das %s ändern.",
     "The %s is immutable.": "Das %s ist unveränderlich.",
     "Unknown modify rule %s.": "Unbekannte Änderungsregel %s.",
-    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Das Hinzufügen eines neuen Benutzers zur 'eingebauten' Organisation ist derzeit deaktiviert. Bitte beachten Sie: Alle Benutzer in der 'eingebauten' Organisation sind globale Administratoren in Semi. Siehe die Docs: https://casdoor.org/docs/basic/core-concepts#how  -does-casdoor-manage-sich selbst. Wenn Sie immer noch einen Benutzer für die 'eingebaute' Organisation erstellen möchten, gehen Sie auf die Einstellungsseite der Organisation und aktivieren Sie die Option 'Habt Berechtigungszustimmung'."
+    "The %s password obfuscator key should be %d hexadecimal characters": "Der Schlüssel des %s-Passwortverschleierers muss aus %d Hexadezimalzeichen bestehen",
+    "Unsupported password obfuscator: %s": "Nicht unterstützter Passwortverschleierer: %s",
+    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Das Hinzufügen eines neuen Benutzers zur 'eingebauten' Organisation ist derzeit deaktiviert. Bitte beachten Sie: Alle Benutzer in der 'eingebauten' Organisation sind globale Administratoren in Semi. Siehe die Docs: https://casdoor.ai/docs/basic/core-concepts#how  -does-casdoor-manage-sich selbst. Wenn Sie immer noch einen Benutzer für die 'eingebaute' Organisation erstellen möchten, gehen Sie auf die Einstellungsseite der Organisation und aktivieren Sie die Option 'Habt Berechtigungszustimmung'."
   },
   "permission": {
     "The permission: \"%s\" doesn't exist": "Die Berechtigung: \"%s\" existiert nicht"
@@ -271,7 +278,9 @@
     "The token is not a step-up token": "Das Token ist kein Step-up-Token",
     "The user has no recovery codes": "Der Benutzer hat keine Wiederherstellungscodes",
     "The user has not enabled the MFA type: %s": "Der Benutzer hat den MFA-Typ %s nicht aktiviert",
-    "This code has already been used, please wait for the next one": "Dieser Code wurde bereits verwendet, bitte warten Sie auf den nächsten"
+    "This code has already been used, please wait for the next one": "Dieser Code wurde bereits verwendet, bitte warten Sie auf den nächsten",
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "Bitte bestätigen Sie Ihre Identität mit Ihrem Passwort, einem Authenticator-Code oder einem Wiederherstellungscode",
+    "Please enter the verification code": "Bitte geben Sie den Bestätigungscode ein"
   },
   "enterprise": {
     "The device: %s doesn't exist": "Das Gerät: %s existiert nicht",
