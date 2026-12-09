@@ -26,6 +26,7 @@ import {AffiliationAddressSelect, AffiliationField, useAffiliation} from "@/comp
 import {CasdoorAppQrCode, CasdoorAppUrl, CasdoorAuthenticatorLink} from "@/components/user/CasdoorAppConnector";
 import {ConsentTable} from "@/components/user/ConsentTable";
 import {MySessionTable} from "@/components/user/MySessionTable";
+import {MyCibaRequests} from "@/components/agent/MyAgentAccess";
 import {FaceIdTable} from "@/components/user/FaceIdTable";
 import {CropperDivModal, UserImageField} from "@/components/user/CropperDivModal";
 import {ThirdPartyLogins} from "@/components/user/OAuthWidget";
@@ -1184,6 +1185,11 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
     "Sessions": isSelf && mode !== "add" ? (
       <AccountItemRow name="Sessions" labelKey="general:Sessions" block>
         <MySessionTable />
+      </AccountItemRow>
+    ) : null,
+    "Approvals": isSelf && mode !== "add" ? (
+      <AccountItemRow name="Approvals" labelKey="agent:Approvals" block>
+        <MyCibaRequests />
       </AccountItemRow>
     ) : null,
   };

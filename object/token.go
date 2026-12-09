@@ -34,23 +34,24 @@ type Token struct {
 	Organization string `xorm:"varchar(100) index(org_user)" json:"organization"`
 	User         string `xorm:"varchar(100) index(org_user)" json:"user"`
 
-	Code             string `xorm:"varchar(100) index" json:"code"`
-	AccessToken      string `xorm:"mediumtext" json:"accessToken"`
-	RefreshToken     string `xorm:"mediumtext" json:"refreshToken"`
-	IdToken          string `xorm:"mediumtext" json:"idToken"`
-	AccessTokenHash  string `xorm:"varchar(100) index" json:"accessTokenHash"`
-	RefreshTokenHash string `xorm:"varchar(100) index" json:"refreshTokenHash"`
-	IdTokenHash      string `xorm:"varchar(100) index" json:"idTokenHash"`
-	ExpiresIn        int    `json:"expiresIn"`
-	Scope            string `xorm:"varchar(300)" json:"scope"`
-	TokenType        string `xorm:"varchar(100)" json:"tokenType"`
-	GrantType        string `xorm:"varchar(100)" json:"grantType"`
-	CodeChallenge    string `xorm:"varchar(100)" json:"codeChallenge"`
-	CodeIsUsed       bool   `json:"codeIsUsed"`
-	CodeExpireIn     int64  `json:"codeExpireIn"`
-	Resource         string `xorm:"varchar(255)" json:"resource"`           // RFC 8707 Resource Indicator
-	DPoPJkt          string `xorm:"varchar(255) 'dpop_jkt'" json:"dPoPJkt"` // RFC 9449 DPoP JWK thumbprint binding
-	SessionId        string `xorm:"varchar(100) index" json:"sessionId"`    // the Beego session id that minted the token
+	Code                 string `xorm:"varchar(100) index" json:"code"`
+	AccessToken          string `xorm:"mediumtext" json:"accessToken"`
+	RefreshToken         string `xorm:"mediumtext" json:"refreshToken"`
+	IdToken              string `xorm:"mediumtext" json:"idToken"`
+	AccessTokenHash      string `xorm:"varchar(100) index" json:"accessTokenHash"`
+	RefreshTokenHash     string `xorm:"varchar(100) index" json:"refreshTokenHash"`
+	IdTokenHash          string `xorm:"varchar(100) index" json:"idTokenHash"`
+	ExpiresIn            int    `json:"expiresIn"`
+	Scope                string `xorm:"varchar(300)" json:"scope"`
+	TokenType            string `xorm:"varchar(100)" json:"tokenType"`
+	GrantType            string `xorm:"varchar(100)" json:"grantType"`
+	CodeChallenge        string `xorm:"varchar(100)" json:"codeChallenge"`
+	CodeIsUsed           bool   `json:"codeIsUsed"`
+	CodeExpireIn         int64  `json:"codeExpireIn"`
+	Resource             string `xorm:"varchar(255)" json:"resource"`           // RFC 8707 Resource Indicator
+	DPoPJkt              string `xorm:"varchar(255) 'dpop_jkt'" json:"dPoPJkt"` // RFC 9449 DPoP JWK thumbprint binding
+	SessionId            string `xorm:"varchar(100) index" json:"sessionId"`    // the Beego session id that minted the token
+	AuthorizationDetails string `xorm:"mediumtext" json:"authorizationDetails"`
 }
 
 func GetTokenCount(owner, organization, field, value string) (int64, error) {

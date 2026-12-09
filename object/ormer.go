@@ -419,6 +419,11 @@ func (a *Ormer) createTable() {
 		panic(err)
 	}
 
+	err = a.sync(new(CibaRequest), new(SsfStream), new(SsfReceiver), new(SsfReceivedEvent))
+	if err != nil {
+		panic(err)
+	}
+
 	err = a.sync(new(Token))
 	if err != nil {
 		panic(err)

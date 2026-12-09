@@ -17,6 +17,7 @@ package object
 import (
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -143,12 +144,13 @@ func checkResponseTypeGrant(rt ResponseType, grantTypes []string) string {
 }
 
 type TokenWrapper struct {
-	AccessToken  string `json:"access_token"`
-	IdToken      string `json:"id_token,omitempty"`
-	RefreshToken string `json:"refresh_token,omitempty"`
-	TokenType    string `json:"token_type"`
-	ExpiresIn    int    `json:"expires_in"`
-	Scope        string `json:"scope"`
+	AccessToken          string          `json:"access_token"`
+	IdToken              string          `json:"id_token,omitempty"`
+	RefreshToken         string          `json:"refresh_token,omitempty"`
+	TokenType            string          `json:"token_type"`
+	ExpiresIn            int             `json:"expires_in"`
+	Scope                string          `json:"scope"`
+	AuthorizationDetails json.RawMessage `json:"authorization_details,omitempty"`
 }
 
 type TokenError struct {
@@ -162,19 +164,20 @@ type DPoPConfirmation struct {
 }
 
 type IntrospectionResponse struct {
-	Active    bool              `json:"active"`
-	Scope     string            `json:"scope,omitempty"`
-	ClientId  string            `json:"client_id,omitempty"`
-	Username  string            `json:"username,omitempty"`
-	TokenType string            `json:"token_type,omitempty"`
-	Exp       int64             `json:"exp,omitempty"`
-	Iat       int64             `json:"iat,omitempty"`
-	Nbf       int64             `json:"nbf,omitempty"`
-	Sub       string            `json:"sub,omitempty"`
-	Aud       []string          `json:"aud,omitempty"`
-	Iss       string            `json:"iss,omitempty"`
-	Jti       string            `json:"jti,omitempty"`
-	Cnf       *DPoPConfirmation `json:"cnf,omitempty"` // RFC 9449 DPoP key binding
+	Active               bool              `json:"active"`
+	Scope                string            `json:"scope,omitempty"`
+	ClientId             string            `json:"client_id,omitempty"`
+	Username             string            `json:"username,omitempty"`
+	TokenType            string            `json:"token_type,omitempty"`
+	Exp                  int64             `json:"exp,omitempty"`
+	Iat                  int64             `json:"iat,omitempty"`
+	Nbf                  int64             `json:"nbf,omitempty"`
+	Sub                  string            `json:"sub,omitempty"`
+	Aud                  []string          `json:"aud,omitempty"`
+	Iss                  string            `json:"iss,omitempty"`
+	Jti                  string            `json:"jti,omitempty"`
+	Cnf                  *DPoPConfirmation `json:"cnf,omitempty"` // RFC 9449 DPoP key binding
+	AuthorizationDetails json.RawMessage   `json:"authorization_details,omitempty"`
 }
 
 type DeviceAuthCache struct {
@@ -653,7 +656,7 @@ func RefreshToken(application *Application, grantType string, refreshToken strin
 	var oldTokenScope string
 	var oldTokenSubject string
 	if application.TokenFormat == "JWT-Standard" {
-		oldToken, err := ParseStandardJwtToken(refreshToken, cert)
+		oldToken, err := parseStandardJwtTokenOfApplication(refreshToken, application, cert)
 		if err != nil {
 			return &TokenError{
 				Error:            InvalidGrant,
@@ -663,7 +666,7 @@ func RefreshToken(application *Application, grantType string, refreshToken strin
 		oldTokenScope = oldToken.Scope
 		oldTokenSubject = oldToken.Subject
 	} else {
-		oldToken, err := ParseJwtToken(refreshToken, cert)
+		oldToken, err := parseJwtTokenOfApplication(refreshToken, application, cert)
 		if err != nil {
 			return &TokenError{
 				Error:            InvalidGrant,

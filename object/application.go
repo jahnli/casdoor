@@ -161,8 +161,8 @@ type Application struct {
 	SamlReplyUrl                 string          `xorm:"varchar(500)" json:"samlReplyUrl"`
 	SamlSingleLogoutUrl          string          `xorm:"mediumtext" json:"samlSingleLogoutUrl"`
 	Providers                    []*ProviderItem `xorm:"mediumtext" json:"providers"`
-	SigninMethods                []*SigninMethod `xorm:"varchar(2000)" json:"signinMethods"`
-	SignupItems                  []*SignupItem   `xorm:"varchar(3000)" json:"signupItems"`
+	SigninMethods                []*SigninMethod `xorm:"text" json:"signinMethods"`
+	SignupItems                  []*SignupItem   `xorm:"text" json:"signupItems"`
 	SigninItems                  []*SigninItem   `xorm:"mediumtext" json:"signinItems"`
 	GrantTypes                   []string        `xorm:"varchar(1000)" json:"grantTypes"`
 	OrganizationObj              *Organization   `xorm:"-" json:"organizationObj"`
@@ -176,6 +176,11 @@ type Application struct {
 	ExternalUsers                []string        `xorm:"mediumtext" json:"externalUsers"`
 	ExternalGroups               []string        `xorm:"mediumtext" json:"externalGroups"`
 	IpRestriction                string          `json:"ipRestriction"`
+
+	// the RFC 9396 authorization_details types the application may ask the user to approve
+	AuthorizationDetailsTypes []string `xorm:"varchar(1000)" json:"authorizationDetailsTypes"`
+	// the user approves an action of the application with a passkey, whose signature covers the action
+	RequirePasskeyForApproval bool `json:"requirePasskeyForApproval"`
 
 	ClientId                string                 `xorm:"varchar(100)" json:"clientId"`
 	ClientSecret            string                 `xorm:"varchar(100)" json:"clientSecret"`

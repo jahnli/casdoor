@@ -20,6 +20,7 @@ import {AppLayout} from "@/components/layout/AppLayout";
 import {useAccount} from "@/hooks/use-account";
 import {useAccountHelmet} from "@/hooks/use-application-chrome";
 import * as Auth from "@/auth/Auth";
+import * as Util from "@/auth/Util";
 import * as Conf from "@/Conf";
 import * as Setting from "@/lib/setting";
 
@@ -73,6 +74,10 @@ const EnforcerEditPage = React.lazy(() => import("@/pages/EnforcerEditPage"));
 
 const AgentListPage = React.lazy(() => import("@/pages/AgentListPage"));
 const AgentEditPage = React.lazy(() => import("@/pages/AgentEditPage"));
+const SsfStreamListPage = React.lazy(() => import("@/pages/SsfStreamListPage"));
+const SsfStreamEditPage = React.lazy(() => import("@/pages/SsfStreamEditPage"));
+const SsfReceiverListPage = React.lazy(() => import("@/pages/SsfReceiverListPage"));
+const SsfReceiverEditPage = React.lazy(() => import("@/pages/SsfReceiverEditPage"));
 const ServerListPage = React.lazy(() => import("@/pages/ServerListPage"));
 const ServerEditPage = React.lazy(() => import("@/pages/ServerEditPage"));
 const ServerStorePage = React.lazy(() => import("@/pages/ServerStorePage"));
@@ -151,9 +156,14 @@ function useRequiredMfaRedirect() {
       (item: any) => item.rule === Setting.MfaRuleRequired,
     )?.name;
     if (mfaType !== undefined) {
+      // a sign-in page carrying an OAuth, SAML or CAS request resumes it once the factor is set up
+      const isCasRequest = location.pathname.startsWith("/cas/") && new URLSearchParams(location.search).has("service");
+      if (Util.getOAuthGetParameters() !== null || isCasRequest) {
+        localStorage.setItem("mfaRedirectUrl", window.location.href);
+      }
       navigate(`/mfa/setup?mfaType=${mfaType}`, {state: {from: "/login"}});
     }
-  }, [account, navigate, location.pathname]);
+  }, [account, navigate, location.pathname, location.search]);
 }
 
 /** Sends anonymous visitors to the sign-in page of their organization. */
@@ -290,6 +300,10 @@ export default function App() {
 
           <Route path="/agents" element={<AgentListPage />} />
           <Route path="/agents/:organizationName/:agentName" element={<AgentEditPage />} />
+          <Route path="/ssf-streams" element={<SsfStreamListPage />} />
+          <Route path="/ssf-streams/:organizationName/:streamName" element={<SsfStreamEditPage />} />
+          <Route path="/ssf-receivers" element={<SsfReceiverListPage />} />
+          <Route path="/ssf-receivers/:organizationName/:receiverName" element={<SsfReceiverEditPage />} />
           <Route path="/servers" element={<ServerListPage />} />
           <Route path="/servers/:organizationName/:serverName" element={<ServerEditPage />} />
           <Route path="/server-store" element={<ServerStorePage />} />

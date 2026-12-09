@@ -105,6 +105,8 @@ export function getNavGroups(account: Account | null | undefined): NavGroup[] {
     to: "/sites",
     items: [
       {key: "/agents", label: i18next.t("general:Agents")},
+      {key: "/ssf-streams", label: i18next.t("general:SSF Streams")},
+      {key: "/ssf-receivers", label: i18next.t("general:SSF Receivers")},
       {key: "/servers", label: i18next.t("general:MCP Servers")},
       {key: "/server-store", label: i18next.t("general:MCP Store")},
       {key: "/entries", label: i18next.t("general:Entries")},

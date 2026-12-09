@@ -792,6 +792,9 @@ func (c *ApiController) IntrospectToken() {
 
 		introspectionResponse.TokenType = token.TokenType
 		introspectionResponse.ClientId = application.ClientId
+		if token.AuthorizationDetails != "" {
+			introspectionResponse.AuthorizationDetails = json.RawMessage(token.AuthorizationDetails)
+		}
 
 		// Expose DPoP key binding in the introspection response (RFC 9449 §8).
 		if token.DPoPJkt != "" {
@@ -823,4 +826,12 @@ func (c *ApiController) getClientBasicAuth() (string, string, bool) {
 		return clientId, clientSecret, true
 	}
 	return decodedId, decodedSecret, true
+}
+
+func getJsonStringOrRaw(data json.RawMessage) string {
+	var text string
+	if err := json.Unmarshal(data, &text); err == nil {
+		return text
+	}
+	return string(data)
 }

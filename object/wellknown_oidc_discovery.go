@@ -62,6 +62,7 @@ type OidcDiscovery struct {
 	BackchannelAuthenticationEndpoint          string   `json:"backchannel_authentication_endpoint"`              // OpenID Connect CIBA Core 1.0
 	BackchannelTokenDeliveryModesSupported     []string `json:"backchannel_token_delivery_modes_supported"`       // OpenID Connect CIBA Core 1.0
 	BackchannelUserCodeParameterSupported      bool     `json:"backchannel_user_code_parameter_supported"`        // OpenID Connect CIBA Core 1.0
+	AuthorizationDetailsTypesSupported         []string `json:"authorization_details_types_supported,omitempty"`  // RFC 9396
 }
 
 var (
@@ -196,6 +197,7 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 	dcrOrg := "built-in"
 	cimdOrg := ""
 	requirePar := false
+	var authorizationDetailsTypes []string
 
 	// Merge application-specific custom scopes if application is provided
 	if applicationName != "" {
@@ -221,6 +223,7 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 			}
 
 			requirePar = application.RequirePushedAuthorizationRequests
+			authorizationDetailsTypes = application.AuthorizationDetailsTypes
 		}
 	}
 
@@ -250,7 +253,7 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 		ResponseModesSupported:                     []string{"query", "fragment", "form_post"},
 		GrantTypesSupported:                        []string{"authorization_code", "implicit", "password", "client_credentials", "refresh_token", "urn:ietf:params:oauth:grant-type:device_code", "urn:ietf:params:oauth:grant-type:jwt-bearer", "urn:ietf:params:oauth:grant-type:token-exchange", CibaGrantType, VerificationCodeGrantType, MobileOneClickGrantType},
 		SubjectTypesSupported:                      []string{"public"},
-		IdTokenSigningAlgValuesSupported:           []string{"RS256", "RS512", "ES256", "ES384", "ES512"},
+		IdTokenSigningAlgValuesSupported:           []string{"RS256", "RS512", "ES256", "ES384", "ES512", "HS256", "HS384", "HS512"},
 		ScopesSupported:                            scopes,
 		CodeChallengeMethodsSupported:              []string{"S256"},
 		ClaimsSupported:                            []string{"iss", "ver", "sub", "aud", "iat", "exp", "id", "type", "displayName", "avatar", "permanentAvatar", "email", "phone", "location", "affiliation", "title", "homepage", "bio", "tag", "region", "language", "isOnline", "isAdmin", "isForbidden", "signupApplication", "ldap"},
@@ -268,6 +271,7 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 		AuthorizationResponseIssParameterSupported: true,
 		ClientIdMetadataDocumentSupported:          IsClientIdMetadataDocumentSupported(cimdOrg),
 		AuthorizationGrantProfilesSupported:        []string{"urn:ietf:params:oauth:grant-profile:id-jag"},
+		AuthorizationDetailsTypesSupported:         authorizationDetailsTypes,
 	}
 
 	return oidcDiscovery

@@ -856,6 +856,7 @@ func (c *ApiController) Login() {
 		c.ResponseError(err.Error())
 		return
 	}
+	authForm.Username = strings.TrimSpace(authForm.Username)
 	defer c.recordLoginMetric(&authForm)
 	c.Ctx.Input.SetData("signinApplication", authForm.Application)
 
@@ -984,6 +985,10 @@ func (c *ApiController) Login() {
 			err = object.CheckSigninCode(user, checkDest, authForm.Code, c.GetAcceptLanguage())
 			if err != nil {
 				c.ResponseError(fmt.Sprintf("%s - %s", verificationCodeType, err.Error()))
+				return
+			}
+
+			if _, denied := c.assessSigninRisk(user); denied {
 				return
 			}
 

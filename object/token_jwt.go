@@ -51,7 +51,8 @@ type Claims struct {
 	Azp      string `json:"azp,omitempty"`
 	Provider string `json:"provider,omitempty"`
 	// the RFC 9449 "cnf" claim of an access token bound to a DPoP key
-	Cnf *DPoPConfirmation `json:"cnf,omitempty"`
+	Cnf                  *DPoPConfirmation `json:"cnf,omitempty"`
+	AuthorizationDetails json.RawMessage   `json:"authorization_details,omitempty"`
 
 	SigninMethod string `json:"signinMethod,omitempty"`
 	OidcIdTokenClaims
@@ -62,7 +63,7 @@ type Claims struct {
 // still makes the token invalid
 var casdoorClaimNames = map[string]bool{
 	"iss": true, "sub": true, "aud": true, "exp": true, "nbf": true, "iat": true, "jti": true,
-	"tokenType": true, "nonce": true, "tag": true, "scope": true, "azp": true, "provider": true, "act": true, "cnf": true,
+	"tokenType": true, "nonce": true, "tag": true, "scope": true, "azp": true, "provider": true, "act": true, "cnf": true, "authorization_details": true,
 	"signinMethod": true, "auth_time": true, "at_hash": true, "c_hash": true, "sid": true,
 }
 
@@ -219,12 +220,13 @@ type UserWithoutThirdIdp struct {
 
 type ClaimsShort struct {
 	*UserShort
-	TokenType string            `json:"tokenType,omitempty"`
-	Nonce     string            `json:"nonce,omitempty"`
-	Scope     string            `json:"scope,omitempty"`
-	Azp       string            `json:"azp,omitempty"`
-	Provider  string            `json:"provider,omitempty"`
-	Cnf       *DPoPConfirmation `json:"cnf,omitempty"`
+	TokenType            string            `json:"tokenType,omitempty"`
+	Nonce                string            `json:"nonce,omitempty"`
+	Scope                string            `json:"scope,omitempty"`
+	Azp                  string            `json:"azp,omitempty"`
+	Provider             string            `json:"provider,omitempty"`
+	Cnf                  *DPoPConfirmation `json:"cnf,omitempty"`
+	AuthorizationDetails json.RawMessage   `json:"authorization_details,omitempty"`
 
 	SigninMethod string `json:"signinMethod,omitempty"`
 	OidcIdTokenClaims
@@ -242,13 +244,14 @@ type OIDCAddress struct {
 
 type ClaimsWithoutThirdIdp struct {
 	*UserWithoutThirdIdp
-	TokenType string            `json:"tokenType,omitempty"`
-	Nonce     string            `json:"nonce,omitempty"`
-	Tag       string            `json:"tag"`
-	Scope     string            `json:"scope,omitempty"`
-	Azp       string            `json:"azp,omitempty"`
-	Provider  string            `json:"provider,omitempty"`
-	Cnf       *DPoPConfirmation `json:"cnf,omitempty"`
+	TokenType            string            `json:"tokenType,omitempty"`
+	Nonce                string            `json:"nonce,omitempty"`
+	Tag                  string            `json:"tag"`
+	Scope                string            `json:"scope,omitempty"`
+	Azp                  string            `json:"azp,omitempty"`
+	Provider             string            `json:"provider,omitempty"`
+	Cnf                  *DPoPConfirmation `json:"cnf,omitempty"`
+	AuthorizationDetails json.RawMessage   `json:"authorization_details,omitempty"`
 
 	SigninMethod string `json:"signinMethod,omitempty"`
 	OidcIdTokenClaims
@@ -393,33 +396,35 @@ func getTokenProperties(properties map[string]string) map[string]string {
 
 func getShortClaims(claims Claims) ClaimsShort {
 	res := ClaimsShort{
-		UserShort:         getShortUser(claims.User),
-		TokenType:         claims.TokenType,
-		Nonce:             claims.Nonce,
-		Scope:             claims.Scope,
-		RegisteredClaims:  claims.RegisteredClaims,
-		Azp:               claims.Azp,
-		SigninMethod:      claims.SigninMethod,
-		Provider:          claims.Provider,
-		Cnf:               claims.Cnf,
-		OidcIdTokenClaims: claims.OidcIdTokenClaims,
+		UserShort:            getShortUser(claims.User),
+		TokenType:            claims.TokenType,
+		Nonce:                claims.Nonce,
+		Scope:                claims.Scope,
+		RegisteredClaims:     claims.RegisteredClaims,
+		Azp:                  claims.Azp,
+		SigninMethod:         claims.SigninMethod,
+		Provider:             claims.Provider,
+		Cnf:                  claims.Cnf,
+		AuthorizationDetails: claims.AuthorizationDetails,
+		OidcIdTokenClaims:    claims.OidcIdTokenClaims,
 	}
 	return res
 }
 
 func getClaimsWithoutThirdIdp(claims Claims) ClaimsWithoutThirdIdp {
 	res := ClaimsWithoutThirdIdp{
-		UserWithoutThirdIdp: getUserWithoutThirdIdp(claims.User),
-		TokenType:           claims.TokenType,
-		Nonce:               claims.Nonce,
-		Tag:                 claims.Tag,
-		Scope:               claims.Scope,
-		RegisteredClaims:    claims.RegisteredClaims,
-		Azp:                 claims.Azp,
-		SigninMethod:        claims.SigninMethod,
-		Provider:            claims.Provider,
-		Cnf:                 claims.Cnf,
-		OidcIdTokenClaims:   claims.OidcIdTokenClaims,
+		UserWithoutThirdIdp:  getUserWithoutThirdIdp(claims.User),
+		TokenType:            claims.TokenType,
+		Nonce:                claims.Nonce,
+		Tag:                  claims.Tag,
+		Scope:                claims.Scope,
+		RegisteredClaims:     claims.RegisteredClaims,
+		Azp:                  claims.Azp,
+		SigninMethod:         claims.SigninMethod,
+		Provider:             claims.Provider,
+		Cnf:                  claims.Cnf,
+		AuthorizationDetails: claims.AuthorizationDetails,
+		OidcIdTokenClaims:    claims.OidcIdTokenClaims,
 	}
 	return res
 }
@@ -513,6 +518,10 @@ func getClaimsCustom(claims Claims, tokenField []string, tokenAttributes []*JwtI
 	}
 	if claims.Cnf != nil {
 		res["cnf"] = claims.Cnf
+	}
+
+	if len(claims.AuthorizationDetails) != 0 {
+		res["authorization_details"] = claims.AuthorizationDetails
 	}
 
 	// Always include nonce and scope as they are built-in OAuth/OIDC fields (even if empty)
@@ -682,7 +691,8 @@ type jwtTokenOptions struct {
 	// SessionId is the Beego session id the tokens are minted under, its hash is the "sid" of the ID token
 	SessionId string
 	// DPoPJkt is the thumbprint of the DPoP key the access token is bound to, its RFC 9449 "cnf" claim
-	DPoPJkt string
+	DPoPJkt              string
+	AuthorizationDetails json.RawMessage
 }
 
 // getOidcHash returns the left-most half of the hash of value, base64url encoded, using the hash
@@ -690,9 +700,9 @@ type jwtTokenOptions struct {
 func getOidcHash(value string, method jwt.SigningMethod) string {
 	var h hash.Hash
 	switch method.Alg() {
-	case "RS384", "ES384", "PS384":
+	case "RS384", "ES384", "PS384", "HS384":
 		h = sha512.New384()
-	case "RS512", "ES512", "PS512":
+	case "RS512", "ES512", "PS512", "HS512":
 		h = sha512.New()
 	default:
 		h = sha256.New()
@@ -771,6 +781,8 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 		claims.Audience = []string{resource}
 	}
 
+	claims.AuthorizationDetails = options.AuthorizationDetails
+
 	// RFC 6749 section 6: the refresh token keeps the scope of the grant
 	refreshClaims := claims
 	refreshClaims.TokenType = "refresh-token"
@@ -793,7 +805,7 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 	}
 
 	signingApplication := getSigningApplication(application, user.Owner)
-	jwtMethod := GetJwtSigningMethod(signingApplication)
+	jwtMethod := getAppTokenSigningMethod(application, signingApplication)
 
 	// the JWT token length in "JWT-Empty" mode will be very short, as User object only has two properties: owner and name
 	if application.TokenFormat == "JWT" {
@@ -852,12 +864,12 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 		key                interface{}
 	)
 
-	key, err = getJwtSigningKey(jwtMethod, cert)
+	key, err = getAppTokenSigningKey(jwtMethod, application, cert)
 	if err != nil {
 		return "", "", "", "", err
 	}
 
-	token.Header["kid"] = cert.Name
+	setAppTokenKeyId(token, cert)
 	tokenString, err = token.SignedString(key)
 	if err != nil {
 		return "", "", "", "", err
@@ -874,7 +886,7 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 		idClaims.AtHash = getOidcHash(tokenString, jwtMethod)
 	}
 	idToken := newIdToken()
-	idToken.Header["kid"] = cert.Name
+	setAppTokenKeyId(idToken, cert)
 	idTokenString, err = idToken.SignedString(key)
 
 	return tokenString, refreshTokenString, idTokenString, name, err
@@ -944,7 +956,7 @@ func ParseJwtTokenByApplication(token string, application *Application) (*Claims
 		return nil, err
 	}
 
-	return ParseJwtToken(token, cert)
+	return parseJwtTokenOfApplication(token, application, cert)
 }
 
 // mergeFlowClaims adds the claims of the pre-token flows to the claims of a token, the claims Casdoor sets win
@@ -965,4 +977,21 @@ func mergeFlowClaims(claims jwt.Claims, extra map[string]interface{}) jwt.Claims
 		}
 	}
 	return res
+}
+
+// parseJwtTokenOfApplication verifies a token an application uses itself, with its client secret when it is signed with HMAC
+func parseJwtTokenOfApplication(token string, application *Application, cert *Cert) (*Claims, error) {
+	if !isHmacJwtToken(token) {
+		return ParseJwtToken(token, cert)
+	}
+
+	t, err := parseHmacJwtToken(token, application, &Claims{})
+	if err != nil {
+		return nil, err
+	}
+	claims := t.Claims.(*Claims)
+	if claims.User == nil {
+		claims.User = &User{}
+	}
+	return claims, nil
 }

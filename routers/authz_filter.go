@@ -226,6 +226,14 @@ func getObject(ctx *context.Context) (string, string, error) {
 	method := ctx.Request.Method
 	path := ctx.Request.URL.Path
 
+	if path == "/api/test-federated-token" {
+		application, err := object.GetApplication(ctx.Input.Query("id"))
+		if err != nil || application == nil {
+			return "", "", err
+		}
+		return application.Organization, application.Name, nil
+	}
+
 	// UploadApplications scopes rows to the uploading administrator's organization.
 	if path == "/api/upload-applications" {
 		username := getUsername(ctx)

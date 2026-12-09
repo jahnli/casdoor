@@ -15,6 +15,7 @@
 package object
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -35,6 +36,8 @@ type ClaimsStandard struct {
 	Azp                 string            `json:"azp,omitempty"`
 	Provider            string            `json:"provider,omitempty"`
 	Cnf                 *DPoPConfirmation `json:"cnf,omitempty"`
+
+	AuthorizationDetails json.RawMessage `json:"authorization_details,omitempty"`
 
 	OidcIdTokenClaims
 	jwt.RegisteredClaims
@@ -61,16 +64,17 @@ func getOIDCAddress(user *User) *OIDCAddress {
 
 func getStandardClaims(claims Claims) ClaimsStandard {
 	res := ClaimsStandard{
-		UserStandard:      getStandardUser(claims.User),
-		EmailVerified:     claims.User.EmailVerified,
-		TokenType:         claims.TokenType,
-		Nonce:             claims.Nonce,
-		Scope:             claims.Scope,
-		RegisteredClaims:  claims.RegisteredClaims,
-		Azp:               claims.Azp,
-		Provider:          claims.Provider,
-		Cnf:               claims.Cnf,
-		OidcIdTokenClaims: claims.OidcIdTokenClaims,
+		UserStandard:         getStandardUser(claims.User),
+		EmailVerified:        claims.User.EmailVerified,
+		TokenType:            claims.TokenType,
+		Nonce:                claims.Nonce,
+		Scope:                claims.Scope,
+		RegisteredClaims:     claims.RegisteredClaims,
+		Azp:                  claims.Azp,
+		Provider:             claims.Provider,
+		Cnf:                  claims.Cnf,
+		AuthorizationDetails: claims.AuthorizationDetails,
+		OidcIdTokenClaims:    claims.OidcIdTokenClaims,
 	}
 
 	res.Phone = ""
@@ -148,5 +152,22 @@ func ParseStandardJwtTokenByApplication(token string, application *Application) 
 		return nil, err
 	}
 
-	return ParseStandardJwtToken(token, cert)
+	return parseStandardJwtTokenOfApplication(token, application, cert)
+}
+
+// parseStandardJwtTokenOfApplication verifies a token an application uses itself, with its client secret when it is signed with HMAC
+func parseStandardJwtTokenOfApplication(token string, application *Application, cert *Cert) (*ClaimsStandard, error) {
+	if !isHmacJwtToken(token) {
+		return ParseStandardJwtToken(token, cert)
+	}
+
+	t, err := parseHmacJwtToken(token, application, &ClaimsStandard{})
+	if err != nil {
+		return nil, err
+	}
+	claims := t.Claims.(*ClaimsStandard)
+	if claims.UserStandard == nil {
+		claims.UserStandard = &UserStandard{}
+	}
+	return claims, nil
 }
