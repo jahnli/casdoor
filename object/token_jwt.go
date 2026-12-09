@@ -705,6 +705,10 @@ func getOidcHash(value string, method jwt.SigningMethod) string {
 	case "RS512", "ES512", "PS512", "HS512":
 		h = sha512.New()
 	default:
+		if IsPqcAlgorithm(method.Alg()) {
+			h = getPqcOidcHash(method.Alg())
+			break
+		}
 		h = sha256.New()
 	}
 	h.Write([]byte(value))
@@ -902,9 +906,11 @@ func GetJwtSigningMethod(application *Application) jwt.SigningMethod {
 		return jwt.SigningMethodES384
 	case "ES512":
 		return jwt.SigningMethodES512
-	default:
-		return jwt.SigningMethodRS256
 	}
+	if method, ok := pqcSigningMethods[application.TokenSigningMethod]; ok {
+		return method
+	}
+	return jwt.SigningMethodRS256
 }
 
 func ParseJwtTokenWithoutValidation(token string) (*jwt.Token, error) {
@@ -928,7 +934,6 @@ func ParseJwtToken(token string, cert *Cert) (*Claims, error) {
 		}
 
 		certificate, err = getJwtVerifyKey(token, cert.Certificate)
-
 		if err != nil {
 			return nil, err
 		}

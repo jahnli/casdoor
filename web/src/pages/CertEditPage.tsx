@@ -28,7 +28,17 @@ const JWT_ALGORITHMS = [
   {value: "PS256", label: "PS256 (RSASSA-PSS using SHA256 and MGF1 with SHA256)"},
   {value: "PS384", label: "PS384 (RSASSA-PSS using SHA384 and MGF1 with SHA384)"},
   {value: "PS512", label: "PS512 (RSASSA-PSS using SHA512 and MGF1 with SHA512)"},
+  {value: "ML-DSA-44", label: "ML-DSA-44 (post-quantum, FIPS 204)"},
+  {value: "ML-DSA-65", label: "ML-DSA-65 (post-quantum, FIPS 204)"},
+  {value: "ML-DSA-87", label: "ML-DSA-87 (post-quantum, FIPS 204, CNSA 2.0)"},
+  {value: "ML-DSA-44-ES256", label: "ML-DSA-44-ES256 (hybrid: ML-DSA-44 + ECDSA P-256)"},
+  {value: "ML-DSA-65-ES256", label: "ML-DSA-65-ES256 (hybrid: ML-DSA-65 + ECDSA P-256)"},
+  {value: "ML-DSA-65-ES384", label: "ML-DSA-65-ES384 (hybrid: ML-DSA-65 + ECDSA P-384)"},
+  {value: "ML-DSA-87-ES384", label: "ML-DSA-87-ES384 (hybrid: ML-DSA-87 + ECDSA P-384)"},
+  {value: "ML-DSA-44-Ed25519", label: "ML-DSA-44-Ed25519 (hybrid: ML-DSA-44 + Ed25519)"},
 ];
+
+const isFixedKeySize = (algorithm: string) => algorithm.startsWith("ES") || algorithm.startsWith("ML-DSA");
 
 /** the DNS providers Casdoor can solve the ACME challenge with */
 const SSL_PROVIDERS = ["GoDaddy", "Aliyun"];
@@ -92,7 +102,7 @@ export default function CertEditPage() {
       labelKey: "cert:Crypto algorithm",
       options: (ctx) => (isSsl(ctx) ? SSL_ALGORITHMS : JWT_ALGORITHMS),
       onChange: (value, ctx, updateFields) => {
-        const bitSize = String(value).startsWith("ES")
+        const bitSize = isFixedKeySize(String(value))
           ? 0
           : ([1024, 2048, 4096].includes(Setting.myParseInt(ctx.record.bitSize)) ? ctx.record.bitSize : 2048);
         // the stored key pair no longer matches the algorithm, so it is regenerated
@@ -103,7 +113,7 @@ export default function CertEditPage() {
       type: "select",
       name: "bitSize",
       labelKey: "cert:Bit size",
-      when: (ctx) => !isSsl(ctx) && !String(ctx.record.cryptoAlgorithm ?? "").startsWith("ES"),
+      when: (ctx) => !isSsl(ctx) && !isFixedKeySize(String(ctx.record.cryptoAlgorithm ?? "")),
       options: (ctx) =>
         Setting.getCryptoAlgorithmOptions(ctx.record.cryptoAlgorithm ?? "").map((item: any) => ({
           value: String(item.id),

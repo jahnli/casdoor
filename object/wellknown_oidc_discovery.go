@@ -253,7 +253,7 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 		ResponseModesSupported:                     []string{"query", "fragment", "form_post"},
 		GrantTypesSupported:                        []string{"authorization_code", "implicit", "password", "client_credentials", "refresh_token", "urn:ietf:params:oauth:grant-type:device_code", "urn:ietf:params:oauth:grant-type:jwt-bearer", "urn:ietf:params:oauth:grant-type:token-exchange", CibaGrantType, VerificationCodeGrantType, MobileOneClickGrantType},
 		SubjectTypesSupported:                      []string{"public"},
-		IdTokenSigningAlgValuesSupported:           []string{"RS256", "RS512", "ES256", "ES384", "ES512", "HS256", "HS384", "HS512"},
+		IdTokenSigningAlgValuesSupported:           append([]string{"RS256", "RS512", "ES256", "ES384", "ES512", "HS256", "HS384", "HS512"}, PqcAlgorithms...),
 		ScopesSupported:                            scopes,
 		CodeChallengeMethodsSupported:              []string{"S256"},
 		ClaimsSupported:                            []string{"iss", "ver", "sub", "aud", "iat", "exp", "id", "type", "displayName", "avatar", "permanentAvatar", "email", "phone", "location", "affiliation", "title", "homepage", "bio", "tag", "region", "language", "isOnline", "isAdmin", "isForbidden", "signupApplication", "ldap"},
@@ -367,9 +367,7 @@ func getSigningCerts(certs []*Cert) ([]*Cert, error) {
 	return res, nil
 }
 
-func GetJsonWebKeySet(applicationName string) (jose.JSONWebKeySet, error) {
-	jwks := jose.JSONWebKeySet{}
-
+func getJsonWebKeySetCerts(applicationName string) ([]*Cert, error) {
 	// Get certs - use application-specific cert if applicationName is provided
 	var certs []*Cert
 	var err error
@@ -389,12 +387,23 @@ func GetJsonWebKeySet(applicationName string) (jose.JSONWebKeySet, error) {
 	if len(certs) == 0 {
 		certs, err = GetCerts("")
 		if err != nil {
-			return jwks, err
+			return nil, err
 		}
 		certs, err = getSigningCerts(certs)
 		if err != nil {
-			return jwks, err
+			return nil, err
 		}
+	}
+
+	return certs, nil
+}
+
+func GetJsonWebKeySet(applicationName string) (jose.JSONWebKeySet, error) {
+	jwks := jose.JSONWebKeySet{}
+
+	certs, err := getJsonWebKeySetCerts(applicationName)
+	if err != nil {
+		return jwks, err
 	}
 
 	// follows the protocol rfc 7517(draft)
@@ -409,6 +418,27 @@ func GetJsonWebKeySet(applicationName string) (jose.JSONWebKeySet, error) {
 	return jwks, nil
 }
 
+// GetJsonWebKeySetWithPqc includes ML-DSA and composite keys, which go-jose cannot encode.
+func GetJsonWebKeySetWithPqc(applicationName string) (interface{}, error) {
+	certs, err := getJsonWebKeySetCerts(applicationName)
+	if err != nil {
+		return nil, err
+	}
+
+	keys := []interface{}{}
+	for _, cert := range certs {
+		if jwk := getJsonWebKey(cert); jwk != nil {
+			keys = append(keys, jwk)
+		}
+		if cert.Type == "x509" {
+			if jwk, err := GetPqcJsonWebKey(cert.Certificate, cert.Name); err == nil {
+				keys = append(keys, jwk)
+			}
+		}
+	}
+	return map[string]interface{}{"keys": keys}, nil
+}
+
 func getJsonWebKey(cert *Cert) *jose.JSONWebKey {
 	if cert.Type != "x509" || cert.Certificate == "" {
 		return nil
@@ -419,8 +449,11 @@ func getJsonWebKey(cert *Cert) *jose.JSONWebKey {
 		return nil
 	}
 
+	if isPqcCertificate(cert.Certificate) {
+		return nil
+	}
 	x509Cert, err := x509.ParseCertificate(certDerBlock.Bytes)
-	if err != nil {
+	if err != nil || x509Cert.PublicKey == nil {
 		return nil
 	}
 

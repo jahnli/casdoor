@@ -25,7 +25,6 @@ import (
 
 // getJwtSigningKey parses the private key for a supported public-key JWT signing method.
 func getJwtSigningKey(method jwt.SigningMethod, cert *Cert) (interface{}, error) {
-
 	privateKey := cert.PrivateKey
 	switch method.(type) {
 	case *jwt.SigningMethodECDSA:
@@ -34,6 +33,15 @@ func getJwtSigningKey(method jwt.SigningMethod, cert *Cert) (interface{}, error)
 		return jwt.ParseEdPrivateKeyFromPEM([]byte(privateKey))
 	case *jwt.SigningMethodRSA, *jwt.SigningMethodRSAPSS:
 		return jwt.ParseRSAPrivateKeyFromPEM([]byte(privateKey))
+	case *signingMethodPqc:
+		key, err := ParsePqcPrivateKey(privateKey)
+		if err != nil {
+			return nil, err
+		}
+		if key.Alg != method.Alg() {
+			return nil, fmt.Errorf("the cert has a %s key, not %s", key.Alg, method.Alg())
+		}
+		return key, nil
 	}
 	return nil, fmt.Errorf("unexpected signing method: %s", method.Alg())
 }
@@ -47,6 +55,8 @@ func getJwtVerifyKey(token *jwt.Token, certificate string) (interface{}, error) 
 		return jwt.ParseECPublicKeyFromPEM([]byte(certificate))
 	case *jwt.SigningMethodEd25519:
 		return parseEdPublicKeyFromPem(certificate)
+	case *signingMethodPqc:
+		return ParsePqcPublicKey(certificate)
 	}
 	return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 }

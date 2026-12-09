@@ -272,6 +272,16 @@ func (p *Cert) PopulateContent() error {
 		p.CryptoAlgorithm = "RS256"
 	}
 
+	if IsPqcAlgorithm(p.CryptoAlgorithm) {
+		certificate, privateKey, err := generatePqcKeys(p.CryptoAlgorithm, p.ExpireInYears, p.Name, p.Owner)
+		if err != nil {
+			return err
+		}
+		p.Certificate = certificate
+		p.PrivateKey = privateKey
+		return nil
+	}
+
 	sigAlgorithm := p.CryptoAlgorithm[:2]
 	shaSize, err := util.ParseIntWithError(p.CryptoAlgorithm[2:])
 	if err != nil {

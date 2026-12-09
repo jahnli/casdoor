@@ -42,6 +42,7 @@ function getNavItemNodes(): TreeNode[] {
             {key: "/integrations", title: i18next.t("general:Integrations")},
             {key: "/resources", title: i18next.t("general:Resources")},
             {key: "/certs", title: i18next.t("general:Certs")},
+            {key: "/crypto-inventory", title: i18next.t("cert:Crypto inventory")},
             {key: "/keys", title: i18next.t("general:Keys")},
           ],
         },
