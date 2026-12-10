@@ -1,8 +1,8 @@
 import * as React from "react";
 import i18next from "i18next";
-import {CalendarDays} from "lucide-react";
+import {UserActivityTime, UserEmploymentOverview} from "@semi-intl/user-cells/user-cells";
+import "@semi-intl/user-cells/styles.css?user-table-cells";
 import {Badge} from "@/components/ui/badge";
-import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 import {Link, useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {UserCell} from "@/components/user/UserCell";
 import {
@@ -28,6 +28,12 @@ import * as UserBackend from "@/backend/UserBackend";
 import * as Setting from "@/lib/setting";
 import {newUser} from "@/pages/defaults";
 import {cn} from "@/lib/utils";
+
+/** Casdoor returns RFC 3339 timestamps. The shared time cell takes Unix seconds. */
+function toUnixSeconds(value?: string) {
+  const milliseconds = Date.parse(value ?? "");
+  return Number.isFinite(milliseconds) ? Math.floor(milliseconds / 1000) : null;
+}
 
 /**
  * Also embedded by the group tree page, which scopes the list to the selected
@@ -72,6 +78,7 @@ export default function UserListPage({
 
   const isGlobal = account ? Setting.isDefaultOrganizationSelected(account) && !scopedOrganizationName : false;
   const canForbid = (record: any) => Setting.isAdminUser(account) && !isProtected(record);
+  const locale = Setting.getLanguage();
 
   const saveForbidden = async() => {
     setSaving(true);
@@ -113,49 +120,31 @@ export default function UserListPage({
       dataIndex: "department",
       title: i18next.t("user:Employment overview"),
       width: 260,
-      render: (_value, record) => {
-        const properties = record.properties ?? {};
-        const department = String(properties.department ?? "").trim();
-        const jobLevel = String(properties.job_level ?? "").trim();
-        const workDate = String(properties.job_date ?? "").trim();
-        return (
-          <div className="max-w-[280px] space-y-1.5 overflow-hidden font-normal">
-            {department || (!jobLevel && !workDate) ? (
-              department ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div className="truncate text-sm" tabIndex={0}>{department}</div>
-                  </TooltipTrigger>
-                  <TooltipContent className="whitespace-pre-wrap break-words" side="top" align="start">
-                    {department}
-                  </TooltipContent>
-                </Tooltip>
-              ) : (
-                <div className="truncate text-sm"><span className="text-muted-foreground">-</span></div>
-              )
-            ) : null}
-            {jobLevel || workDate ? (
-              <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-                {jobLevel ? (
-                  <div className="w-[88px] shrink-0 overflow-hidden">
-                    {jobLevel ? <Badge variant="secondary" className="max-w-full font-normal"><span className="truncate text-[13px]">{jobLevel}</span></Badge> : null}
-                  </div>
-                ) : null}
-                {workDate ? (
-                  <Badge variant="outline" className="min-w-0 gap-1 font-normal text-muted-foreground">
-                    <CalendarDays size={13} className="shrink-0" aria-hidden="true" />
-                    <span className="truncate text-[13px] tabular-nums">{workDate}</span>
-                  </Badge>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        );
-      },
+      render: (_value, {properties}) => (
+        <UserEmploymentOverview
+          locale={locale}
+          department={String(properties?.department ?? "").trim()}
+          jobLevel={String(properties?.job_level ?? "").trim()}
+          hireDate={String(properties?.job_date ?? "").trim()}
+        />
+      ),
     },
-    dateColumn("lastSigninTime", i18next.t("user:Last signin time")),
+    {
+      key: "activityTime",
+      dataIndex: "lastSigninTime",
+      title: i18next.t("general:Time"),
+      width: 220,
+      sortable: true,
+      render: (value, record) => (
+        <UserActivityTime
+          locale={locale}
+          lastLoginAt={toUnixSeconds(value)}
+          createdAt={toUnixSeconds(record.createdTime)}
+          formatTimestamp={(seconds) => Setting.getFormattedDate(seconds * 1000)}
+        />
+      ),
+    },
     textColumn({dataIndex: "lastSigninIp", title: i18next.t("user:Last signin IP"), width: 150, searchable: true}),
-    dateColumn(),
     {
       ...organizationColumn(120),
       // Account profiles mask the owner; the list's organization query supplies its display text.
@@ -215,7 +204,7 @@ export default function UserListPage({
   ];
 
   const displayColumns = columns.map((column): ColumnDef<any> => {
-    if (["displayName", "department", "isAdmin", "isForbidden", "isDeleted", "deletedTime"].includes(column.dataIndex)) {
+    if (["displayName", "department", "lastSigninTime", "isAdmin", "isForbidden", "isDeleted", "deletedTime"].includes(column.dataIndex)) {
       return column;
     }
     return {

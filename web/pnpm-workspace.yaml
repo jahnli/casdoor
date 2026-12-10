@@ -3,3 +3,4 @@ allowBuilds:
   esbuild: false
 minimumReleaseAgeExclude:
   - '@semi-intl/avatar@0.2.6'
+  - '@semi-intl/avatar@0.5.1'

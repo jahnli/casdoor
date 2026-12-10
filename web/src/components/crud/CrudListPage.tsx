@@ -161,11 +161,11 @@ export function CrudListPage<T extends Record<string, any>>({
   const savedFormItems = useFormItems(formItemsProp ? undefined : formType);
   const rawFormItems = formItemsProp ?? savedFormItems;
   const formItems = formType === "users"
-    ? rawFormItems.filter((item) => item.name !== "avatar").map((item) =>
+    ? Setting.normalizeUserTimeItems(rawFormItems).filter((item) => item.name !== "avatar").map((item) =>
       item.name === "displayName" ? {...item, label: "general:User"}
         : item.name === "department" ? {...item, label: "user:Employment overview", width: "260"} : item,
     ).sort((a, b) => {
-      const pinnedNames = ["displayName", "affiliation", "department", "lastSigninTime", "lastSigninIp", "createdTime", "owner", "signupApplication"];
+      const pinnedNames = ["displayName", "affiliation", "department", "activityTime", "lastSigninIp", "owner", "signupApplication"];
       const rank = (name: string) => {
         const index = pinnedNames.indexOf(name);
         return index === -1 ? pinnedNames.length : index;

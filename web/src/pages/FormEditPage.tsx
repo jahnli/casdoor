@@ -99,7 +99,8 @@ export default function FormEditPage() {
     return <Loading />;
   }
 
-  const items: FormItem[] = form.formItems ?? [];
+  const rawItems: FormItem[] = form.formItems ?? [];
+  const items = form.type === "users" ? Setting.normalizeUserTimeItems(rawItems) : rawItems;
   const defaultItems = (Setting.getFormTypeItems(form.type) ?? []) as FormItem[];
 
   const patch = (values: Record<string, any>) => {

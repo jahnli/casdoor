@@ -2110,15 +2110,30 @@ export function getFormTypeOptions() {
   ];
 }
 
+const userActivityTimeItem = {name: "activityTime", label: "general:Time", visible: true, width: "220"};
+
+/** Older user forms configured the two timestamps separately. Show their shared column if either was visible. */
+export function normalizeUserTimeItems(items) {
+  const legacyItems = items.filter(item => item.name === "lastSigninTime" || item.name === "createdTime");
+  if (!legacyItems.length) {
+    return items;
+  }
+  const otherItems = items.filter(item => !legacyItems.includes(item));
+  if (!otherItems.some(item => item.name === "activityTime")) {
+    const index = items.indexOf(legacyItems[0]);
+    otherItems.splice(index, 0, {...userActivityTimeItem, visible: legacyItems.some(item => item.visible !== false)});
+  }
+  return otherItems;
+}
+
 export function getFormTypeItems(formType) {
   if (formType === "users") {
     return [
       {name: "displayName", label: "general:User", visible: true, width: "200"},
       {name: "affiliation", label: "user:Affiliation", visible: true, width: "140"},
       {name: "department", label: "user:Employment overview", visible: true, width: "260"},
-      {name: "lastSigninTime", label: "user:Last signin time", visible: true, width: "165"},
+      {...userActivityTimeItem},
       {name: "lastSigninIp", label: "user:Last signin IP", visible: true, width: "150"},
-      {name: "createdTime", label: "general:Created time", visible: true, width: "160"},
       {name: "owner", label: "general:Organization", visible: true, width: "120"},
       {name: "signupApplication", label: "general:Application", visible: true, width: "120"},
       {name: "isAdmin", label: "user:Is admin", visible: true, width: "120"},

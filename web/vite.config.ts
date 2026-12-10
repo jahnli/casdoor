@@ -1,4 +1,5 @@
 import path from "path";
+import postcss from "postcss";
 import {defineConfig} from "vite";
 import react from "@vitejs/plugin-react";
 
@@ -15,7 +16,32 @@ const proxyPaths = [
 ];
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "user-table-cell-styles",
+      enforce: "pre",
+      transform(css, id) {
+        if (!id.endsWith("/styles.css?user-table-cells")) {
+          return;
+        }
+        // The two releases share avatar class names. Keep only the cell and tooltip
+        // selectors from the newer sheet, along with their light and dark theme variables.
+        const sheet = postcss.parse(css);
+        sheet.walkRules((rule) => {
+          const selectors = rule.selectors.filter((selector) =>
+            selector.startsWith(":where(") || /^\.si-(employment|activity-time|department|cell-|level-column|job-level|hire-date|time-label|profile-tooltip)/.test(selector),
+          );
+          if (selectors.length) {
+            rule.selectors = selectors;
+          } else {
+            rule.remove();
+          }
+        });
+        return {code: sheet.toString(), map: null};
+      },
+    },
+  ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -24,7 +50,7 @@ export default defineConfig({
   server: {
     port: 7001,
     proxy: Object.fromEntries(
-      proxyPaths.map((p) => [p, {target: backend, changeOrigin: true}])
+      proxyPaths.map((p) => [p, {target: backend, changeOrigin: true}]),
     ),
   },
   build: {
