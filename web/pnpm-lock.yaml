@@ -69,8 +69,8 @@ importers:
         specifier: 0.2.6
         version: 0.2.6(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@semi-intl/user-cells':
-        specifier: npm:@semi-intl/avatar@0.5.1
-        version: '@semi-intl/avatar@0.5.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)'
+        specifier: npm:@semi-intl/avatar@0.5.2
+        version: '@semi-intl/avatar@0.5.2(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)'
       '@uiw/codemirror-extensions-langs':
         specifier: ^4.23.8
         version: 4.25.12(@codemirror/autocomplete@6.20.3)(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.43.14)(@lezer/common@1.5.3)(@lezer/highlight@1.2.5)(@lezer/javascript@1.5.6)(@lezer/lr@1.4.11)
@@ -1433,8 +1433,8 @@ packages:
       react: ^18.3.0 || ^19.0.0
       react-dom: ^18.3.0 || ^19.0.0
 
-  '@semi-intl/avatar@0.5.1':
-    resolution: {integrity: sha512-qjLigHxsibR70BziMWAfh3OezKs/1Dp+io8jbKYmXM3wLGS2z5topibeSnPu1A6wf9chRngExaja1SzukRRFXg==}
+  '@semi-intl/avatar@0.5.2':
+    resolution: {integrity: sha512-fa6HqGSjFr4XeZbdb/sRdOPFyXHFCQcB//bgmzLDLLEyOj6D2ryU1i6Ib0LIMKiBHBaWmZ2skxRVVrDDnJYUcw==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     peerDependencies:
       react: ^18.3.0 || ^19.0.0
@@ -5125,7 +5125,7 @@ snapshots:
       - '@types/react'
       - date-fns
 
-  '@semi-intl/avatar@0.5.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@semi-intl/avatar@0.5.2(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@hugeicons/core-free-icons': 4.3.0
