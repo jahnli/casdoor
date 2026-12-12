@@ -114,7 +114,6 @@ export default function UserListPage({
         </div>
       ),
     },
-    textColumn({dataIndex: "affiliation", title: i18next.t("user:Affiliation"), width: 140, searchable: true}),
     {
       dataIndex: "department",
       title: i18next.t("user:Employment overview"),
@@ -148,6 +147,7 @@ export default function UserListPage({
         </Link>
       ),
     },
+    textColumn({dataIndex: "affiliation", title: i18next.t("user:Affiliation"), width: 140, searchable: true}),
     {
       dataIndex: "signupApplication",
       title: i18next.t("general:Application"),

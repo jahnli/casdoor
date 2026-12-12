@@ -2124,11 +2124,11 @@ export function getFormTypeItems(formType) {
   if (formType === "users") {
     return [
       {name: "displayName", label: "general:User", visible: true, width: "200"},
-      {name: "affiliation", label: "user:Affiliation", visible: true, width: "140"},
       {name: "department", label: "user:Employment overview", visible: true, width: "260"},
       {...userActivityTimeItem},
       {name: "lastSigninIp", label: "user:Last signin IP", visible: true, width: "150"},
       {name: "owner", label: "general:Organization", visible: true, width: "120"},
+      {name: "affiliation", label: "user:Affiliation", visible: true, width: "140"},
       {name: "signupApplication", label: "general:Application", visible: true, width: "120"},
       {name: "isAdmin", label: "user:Is admin", visible: true, width: "120"},
       {name: "isForbidden", label: "user:Is forbidden", visible: true, width: "110"},

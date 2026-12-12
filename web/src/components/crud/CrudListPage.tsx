@@ -166,7 +166,7 @@ export function CrudListPage<T extends Record<string, any>>({
       item.name === "displayName" ? {...item, label: "general:User"}
         : item.name === "department" ? {...item, label: "user:Employment overview", width: "260"} : item,
     ).sort((a, b) => {
-      const pinnedNames = ["displayName", "affiliation", "department", "activityTime", "lastSigninIp", "owner", "signupApplication"];
+      const pinnedNames = ["displayName", "department", "activityTime", "lastSigninIp", "owner", "affiliation", "signupApplication"];
       const rank = (name: string) => {
         const index = pinnedNames.indexOf(name);
         return index === -1 ? pinnedNames.length : index;
