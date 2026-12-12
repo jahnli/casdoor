@@ -140,9 +140,47 @@ func (c *ApiController) getSessionAuthTime() int64 {
 // time kept in the session for a quick sign-in with the session
 func (c *ApiController) getAuthTime() int64 {
 	if c.Ctx.Input.Param("sessionSignin") != "true" {
-		return time.Now().Unix()
+		now := time.Now().Unix()
+		// a sign-in through an identity provider that reused its own session is not fresher than that session
+		upstreamAuthTime, err := strconv.ParseInt(c.Ctx.Input.Param("upstreamAuthTime"), 10, 64)
+		if err == nil && upstreamAuthTime > 0 && upstreamAuthTime < now {
+			return upstreamAuthTime
+		}
+		return now
 	}
 	return c.getSessionAuthTime()
+}
+
+// getUpstreamAuthTime reads auth_time from the ID token that the identity provider's token endpoint
+// returned, 0 if there is none. The token came straight from that endpoint over TLS, which OIDC
+// accepts in place of checking its signature, and it can only make the auth_time older
+func getUpstreamAuthTime(token *oauth2.Token) int64 {
+	if token == nil {
+		return 0
+	}
+	idToken, ok := token.Extra("id_token").(string)
+	if !ok {
+		return 0
+	}
+	parts := strings.Split(idToken, ".")
+	if len(parts) != 3 {
+		return 0
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "="))
+	if err != nil {
+		return 0
+	}
+	var claims struct {
+		AuthTime json.Number `json:"auth_time"`
+	}
+	if json.Unmarshal(payload, &claims) != nil {
+		return 0
+	}
+	authTime, err := claims.AuthTime.Float64()
+	if err != nil {
+		return 0
+	}
+	return int64(authTime)
 }
 
 // HandleLoggedIn ...
@@ -172,11 +210,21 @@ func (c *ApiController) HandleLoggedIn(application *object.Application, user *ob
 		}
 	}
 
+	requiredContact := c.getRequiredContact(application, user)
+	if requiredContact == "" {
+		c.DelSession(object.SessionContactPending)
+	}
+
 	if user.NeedUpdatePassword {
 		// no credential may be issued here, otherwise the requirement could be bypassed
 		// by reading the credential from the response of this API directly
 		c.SetSessionUsername(userId)
 		resp = &Response{Status: "ok", Msg: "", Data: object.RequiredUpdatePassword, Data3: true}
+	} else if requiredContact != "" {
+		// the provider of this sign-in requires a verified contact first, the session can only be used to verify it
+		c.SetSessionUsername(userId)
+		c.SetSession(object.SessionContactPending, userId)
+		resp = &Response{Status: "ok", Msg: "", Data: object.RequiredContact, Data2: requiredContact, Data3: true}
 	} else if form.Type == ResponseTypeLogin {
 		c.SetSessionUsername(userId)
 		util.LogInfo(c.Ctx, "API: [%s] signed in", userId)
@@ -1002,6 +1050,14 @@ func (c *ApiController) Login() {
 			mfaSigninMethod = "Verification code"
 			if verificationCodeType == object.VerifyTypePhone {
 				verificationType = "sms"
+				if !user.PhoneVerified {
+					user.PhoneVerified = true
+					_, err = object.UpdateUser(user.GetId(), user, []string{"phone_verified"}, false)
+					if err != nil {
+						c.ResponseError(err.Error(), nil)
+						return
+					}
+				}
 			} else {
 				verificationType = "email"
 				if !user.EmailVerified {
@@ -1136,6 +1192,8 @@ func (c *ApiController) Login() {
 				return
 			}
 
+			// not a third-party sign-in, so no provider's contact requirement applies to this session
+			c.setSigninProvider(user, "")
 			if checkMfaEnableForSignin(c, user, organization, verificationType, application.IsMfaSkippedForSigninMethod(mfaSigninMethod)) {
 				return
 			}
@@ -1238,9 +1296,14 @@ func (c *ApiController) Login() {
 			}
 
 			// https://github.com/golang/oauth2/issues/123#issuecomment-103715338
+			codeKey := getProviderCodeKey(provider.GetId(), authForm.Code)
 			token, err = idProvider.GetToken(authForm.Code)
 			if err != nil {
 				if strings.Contains(err.Error(), "invalid_grant") {
+					if failure, ok := getProviderCodeFailure(codeKey); ok {
+						c.ResponseErrorWithCode(failure.code, failure.msg)
+						return
+					}
 					providerName := provider.Type
 					if strings.HasPrefix(provider.Type, "Custom") && provider.DisplayName != "" {
 						providerName = provider.DisplayName
@@ -1251,10 +1314,14 @@ func (c *ApiController) Login() {
 				c.ResponseError(err.Error())
 				return
 			}
+			defer c.rememberProviderCodeFailure(codeKey)
 
 			if !token.Valid() {
 				c.ResponseError(c.T("auth:Invalid token"))
 				return
+			}
+			if upstreamAuthTime := getUpstreamAuthTime(token); upstreamAuthTime > 0 {
+				c.Ctx.Input.SetParam("upstreamAuthTime", strconv.FormatInt(upstreamAuthTime, 10))
 			}
 
 			userInfo, err = idProvider.GetUserInfo(token)
@@ -1311,6 +1378,7 @@ func (c *ApiController) Login() {
 					return
 				}
 
+				c.setSigninProvider(user, provider.Name)
 				if checkMfaEnableForSignin(c, user, organization, verificationType, application.IsMfaSkippedForProvider(provider.Name)) {
 					return
 				}
@@ -1427,6 +1495,7 @@ func (c *ApiController) Login() {
 						Email:             userInfo.Email,
 						EmailVerified:     userInfo.EmailVerified,
 						Phone:             userInfo.Phone,
+						PhoneVerified:     userInfo.Phone != "" && userInfo.PhoneVerified,
 						CountryCode:       userInfo.CountryCode,
 						Region:            userInfo.CountryCode,
 						Language:          authForm.Language,
@@ -1500,6 +1569,7 @@ func (c *ApiController) Login() {
 					return
 				}
 
+				c.setSigninProvider(user, provider.Name)
 				if checkMfaEnableForSignin(c, user, organization, verificationType, application.IsMfaSkippedForProvider(provider.Name)) {
 					return
 				}

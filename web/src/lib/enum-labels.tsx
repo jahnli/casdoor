@@ -99,6 +99,14 @@ export const PROVIDER_CODE_RULES: EnumMap = {
   "magicLink": {i18nKey: "login:Magic link"},
 };
 
+export const PROVIDER_REQUIRED_CONTACTS: EnumMap = {
+  "None": {i18nKey: "general:None"},
+  "Phone": {i18nKey: "general:Phone"},
+  "Email": {i18nKey: "general:Email"},
+  "Phone or Email": {i18nKey: "general:Phone or Email"},
+  "Phone and Email": {i18nKey: "general:Phone and Email"},
+};
+
 /** which of the user's identifiers an external account may bind to */
 export const PROVIDER_BINDING_RULES: EnumMap = {
   "Email": {i18nKey: "general:Email"},

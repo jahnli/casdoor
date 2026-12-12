@@ -189,6 +189,7 @@ func (c *ApiController) Signup() {
 	}
 
 	var checkPhone string
+	userPhoneVerified := false
 	if application.IsSignupFieldVisible("Phone") && application.GetSignupFieldRule("Phone") != "No verification" && authForm.Phone != "" {
 		checkPhone, _ = util.GetE164Number(authForm.Phone, authForm.CountryCode)
 
@@ -197,6 +198,8 @@ func (c *ApiController) Signup() {
 			c.ResponseError(err.Error())
 			return
 		}
+
+		userPhoneVerified = true
 	}
 
 	id, err := object.GenerateIdForNewUser(application)
@@ -243,6 +246,7 @@ func (c *ApiController) Signup() {
 		Invitation:        invitationName,
 		InvitationCode:    authForm.InvitationCode,
 		EmailVerified:     userEmailVerified,
+		PhoneVerified:     userPhoneVerified,
 		RegisterType:      "Application Signup",
 		RegisterSource:    fmt.Sprintf("%s/%s", authForm.Organization, application.Name),
 	}
@@ -831,6 +835,8 @@ func (c *ApiController) GetAccount() {
 		c.ResponseError(err.Error())
 		return
 	}
+
+	isSigninPending = isSigninPending || c.isContactPending()
 
 	managedAccounts := c.Ctx.Input.Query("managedAccounts")
 	if managedAccounts == "1" && !isSigninPending {

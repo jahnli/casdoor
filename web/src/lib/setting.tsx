@@ -1107,6 +1107,35 @@ export const MfaRuleOptional = "Optional";
 
 export const RequiredUpdatePassword = "RequiredUpdatePassword";
 
+/** the provider of the sign-in requires a verified phone or email before the application gets a code */
+export const RequiredContact = "RequiredContact";
+
+export function goToContactPrompt(applicationName: string | undefined, requiredContact: string) {
+  // the prompt page signs in again from here once the contact is verified
+  const signinUrl = localStorage.getItem("signinUrl");
+  if (signinUrl) {
+    sessionStorage.setItem("signinUrl", signinUrl);
+  }
+  const query = `?contact=${encodeURIComponent(requiredContact ?? "")}`;
+  goToLink(applicationName ? `/prompt/${encodeURIComponent(applicationName)}${query}` : `/prompt${query}`);
+}
+
+/** whether the phone or email that requiredContact names is verified, an email or phone a code is about to verify counts too */
+export function isRequiredContactMet(requiredContact: string, hasPhone: boolean, hasEmail: boolean) {
+  switch (requiredContact) {
+  case "Phone":
+    return hasPhone;
+  case "Email":
+    return hasEmail;
+  case "Phone or Email":
+    return hasPhone || hasEmail;
+  case "Phone and Email":
+    return hasPhone && hasEmail;
+  default:
+    return true;
+  }
+}
+
 export function goToUpdatePassword(applicationName?: string) {
   // remember where the login was started from, to go back after the password is updated
   const signinUrl = localStorage.getItem("signinUrl");
@@ -2165,6 +2194,7 @@ export function getApiPaths() {
       res.push("check-user-password", "set-password", "reset-email-or-phone", "merge-user");
       res.push("verify-identification");
       res.push("forbid-user", "unforbid-user"); // Custom events for the user being forbidden or unforbidden by any path
+      res.push("soft-delete-user", "restore-user", "purge-user"); // Custom events for the user being soft-deleted, restored or deleted for good by any path
     }
     if (obj === "group") {
       res.push("upload-groups");
@@ -2335,14 +2365,27 @@ export function getSignupLink(application) {
   return url + window.location.search;
 }
 
-/** The sign-in URL carries the OAuth params, so remember it before leaving for the signup or forget page. */
-export function storeSigninUrl() {
-  sessionStorage.setItem("signinUrl", getRoutePath() + window.location.search);
+function getSigninUrlApplicationKey(application) {
+  return application ? `${application.organization}/${application.name}` : "";
 }
 
-export function getStoredSigninUrl() {
+/** The sign-in URL carries the OAuth params, so remember it before leaving for the signup or forget page. */
+export function storeSigninUrl(application, signinUrl?: string) {
+  sessionStorage.setItem("signinUrl", signinUrl ?? getRoutePath() + window.location.search);
+  sessionStorage.setItem("signinUrlApplication", getSigninUrlApplicationKey(application));
+}
+
+/** A sign-in URL stored for another application is ignored, so its page links back to its own sign-in. */
+export function getStoredSigninUrl(application?) {
   const signinUrl = sessionStorage.getItem("signinUrl");
-  return signinUrl?.startsWith("/") ? signinUrl : "";
+  if (!signinUrl?.startsWith("/")) {
+    return "";
+  }
+  const storedApplication = sessionStorage.getItem("signinUrlApplication");
+  if (application && storedApplication && storedApplication !== getSigninUrlApplicationKey(application)) {
+    return "";
+  }
+  return signinUrl;
 }
 
 export function getLoginLink(application) {

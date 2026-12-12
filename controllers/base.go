@@ -73,6 +73,13 @@ func (c *ApiController) Prepare() {
 		return
 	}
 
+	if c.isContactPending() {
+		if !c.allowContactPendingApi(urlPath) {
+			c.Ctx.Input.SetData("currentUserId", "")
+		}
+		return
+	}
+
 	needUpdatePassword, needMfa := c.getSessionSigninPending()
 	if !needUpdatePassword && !needMfa {
 		return

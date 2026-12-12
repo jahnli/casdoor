@@ -34,6 +34,7 @@ import {getCaptchaProvider} from "@/lib/captcha";
 import {useAccount} from "@/hooks/use-account";
 import {authConfig} from "@/auth/Auth";
 import * as Util from "@/auth/Util";
+import {withBasePath} from "@/lib/base-path";
 import * as Provider from "@/auth/Provider";
 import {signInWithWebAuthn} from "@/auth/webauthn";
 import * as Obfuscator from "@/auth/Obfuscator";
@@ -279,10 +280,10 @@ function ForgetLink({application, label}: {application: any; label?: string}) {
   const text = label || i18next.t("login:Forgot password?");
 
   if (url?.startsWith("/")) {
-    return <Link to={url} onClick={Setting.storeSigninUrl} className={className}>{text}</Link>;
+    return <Link to={url} onClick={() => Setting.storeSigninUrl(application)} className={className}>{text}</Link>;
   }
   if (url?.startsWith("http")) {
-    return <a href={url} onClick={Setting.storeSigninUrl} className={className}>{text}</a>;
+    return <a href={url} onClick={() => Setting.storeSigninUrl(application)} className={className}>{text}</a>;
   }
   return null;
 }
@@ -316,7 +317,8 @@ export default function LoginPage({type = "login", application: applicationProp,
   const [code, setCode] = React.useState("");
   // the verification-code method asks for the address first, and for the code only once it has been sent there
   const [codeSentTo, setCodeSentTo] = React.useState("");
-  const [signinErrors, setSigninErrors] = React.useState<Record<string, string>>({});
+  // which fields failed the last submit; the message is rebuilt on render so it follows a language switch
+  const [signinErrors, setSigninErrors] = React.useState<Record<string, boolean>>({});
   const [autoSignin, setAutoSignin] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
   const [mfa, setMfa] = React.useState<{props: any; values: any; authParams: any} | null>(null);
@@ -604,6 +606,7 @@ export default function LoginPage({type = "login", application: applicationProp,
 
   const interactiveResultHandlers = new Map<string, (res: any, values: any, authParams: any) => void>([
     [Setting.RequiredUpdatePassword, () => Setting.goToUpdatePassword(application?.name)],
+    [Setting.RequiredContact, (res: any) => Setting.goToContactPrompt(application?.name, res.data2)],
     [RequiredMfa, () => {
       // The reloaded account would trigger the auto sign-in, whose RequiredMfa can
       // arrive after the wizard has opened and park the wizard itself as the target.
@@ -740,11 +743,13 @@ export default function LoginPage({type = "login", application: applicationProp,
     return found;
   };
 
-  const fieldError = (field: string) =>
-    signinErrors[field] ? <p className="text-xs text-destructive">{signinErrors[field]}</p> : null;
+  const fieldError = (field: string) => {
+    const message = signinErrors[field] ? validateSignin()[field] : "";
+    return message ? <p className="text-xs text-destructive">{message}</p> : null;
+  };
 
   const clearError = (field: string) =>
-    setSigninErrors((prev) => (prev[field] ? {...prev, [field]: ""} : prev));
+    setSigninErrors((prev) => (prev[field] ? {...prev, [field]: false} : prev));
 
   /** the organization is encoded in the client id or the path, so keep the query string */
   const switchLoginOrganization = (name: string) => {
@@ -901,7 +906,7 @@ export default function LoginPage({type = "login", application: applicationProp,
     if (!signupUrl?.startsWith("/")) {
       return;
     }
-    Setting.storeSigninUrl();
+    Setting.storeSigninUrl(application);
     navigate(signupUrl, {state: {verifiedAddress: {...address, code}}});
   };
 
@@ -961,7 +966,7 @@ export default function LoginPage({type = "login", application: applicationProp,
   const submit = (e?: React.FormEvent) => {
     e?.preventDefault();
     const found = validateSignin();
-    setSigninErrors(found);
+    setSigninErrors(Object.fromEntries(Object.keys(found).map((field) => [field, true])));
     const firstError = Object.values(found)[0];
     if (firstError) {
       Setting.showMessage("error", firstError);
@@ -1113,6 +1118,19 @@ export default function LoginPage({type = "login", application: applicationProp,
     }
     if (!application || account.owner !== application.organization || autoSignedIn.current) {
       return;
+    }
+
+    // The MFA wizard of a "RequiredMfa" sign-in sent the user back to this very request:
+    // carry it on instead of asking for another click on the signed-in box.
+    const mfaResumeSignin = sessionStorage.getItem("mfaResumeSignin");
+    if (mfaResumeSignin !== null) {
+      sessionStorage.removeItem("mfaResumeSignin");
+      // a plain /login already moves a signed-in user on to the console
+      if (type !== "login" && new URL(withBasePath(mfaResumeSignin), window.location.origin).href === window.location.href) {
+        autoSignedIn.current = true;
+        loginAsCurrentAccount();
+        return;
+      }
     }
 
     const silentSignin = new URLSearchParams(location.search).get("silentSignin");
@@ -1431,10 +1449,9 @@ export default function LoginPage({type = "login", application: applicationProp,
   // form, which is how an OAuth or device request gets approved.
   const showSignedInBox = !promptLogin && !!account && account.owner === application.organization;
   const accountNameIsGenerated = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(account?.name ?? "");
-  const accountTitle: string = account?.displayName || (accountNameIsGenerated ? account?.email : "") || account?.name || "";
-  const accountSubtitle: string = account?.name && account.name !== accountTitle && !accountNameIsGenerated
-    ? account.name
-    : account?.email && account.email !== accountTitle ? account.email : "";
+  const accountTitle: string = account?.displayName || (accountNameIsGenerated ? account?.email || account?.phone : "") || account?.name || "";
+  const accountSubtitle: string = [account?.email, account?.phone, accountNameIsGenerated ? "" : account?.name]
+    .find((value) => !!value && value !== accountTitle) ?? "";
 
   // The whole page can be replaced by the application's own markup.
   if (application.signinHtml) {
@@ -1727,9 +1744,9 @@ export default function LoginPage({type = "login", application: applicationProp,
         <p key={key} className="login-signup-link pt-1 text-center text-sm text-muted-foreground">
           {item.label ? null : <span className="mr-1">{i18next.t("login:No account?")}</span>}
           {signupUrl.startsWith("/") ? (
-            <Link to={signupUrl} onClick={Setting.storeSigninUrl} className={signupClass}>{signupText}</Link>
+            <Link to={signupUrl} onClick={() => Setting.storeSigninUrl(application)} className={signupClass}>{signupText}</Link>
           ) : (
-            <a href={signupUrl} onClick={Setting.storeSigninUrl} className={signupClass}>{signupText}</a>
+            <a href={signupUrl} onClick={() => Setting.storeSigninUrl(application)} className={signupClass}>{signupText}</a>
           )}
         </p>
       );

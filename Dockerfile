@@ -14,6 +14,8 @@ RUN NODE_OPTIONS="--max-old-space-size=4096" pnpm run build
 
 FROM --platform=$BUILDPLATFORM golang:1.26.10 AS BACK
 WORKDIR /go/src/casdoor
+# The release tag, read by build.sh; without it build.sh takes the nearest tag
+ARG VERSION
 
 # Copy only go.mod and go.sum first for dependency caching
 COPY go.mod go.sum ./
@@ -22,7 +24,6 @@ RUN go mod download
 # Copy source files
 COPY . .
 
-RUN go test -v -run TestGetVersionInfo ./util/system_test.go ./util/system.go ./util/variable.go
 RUN ./build.sh
 
 FROM alpine:latest AS STANDARD

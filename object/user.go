@@ -48,6 +48,9 @@ const UserEnforcerId = "built-in/user-enforcer-built-in"
 
 const RequiredUpdatePassword = "RequiredUpdatePassword"
 
+// RequiredContact asks the user to verify the phone or email that the provider of the sign-in requires
+const RequiredContact = "RequiredContact"
+
 var userEnforcer *UserGroupEnforcer
 
 func InitUserManager() {
@@ -81,6 +84,9 @@ type User struct {
 	Email                string     `xorm:"varchar(100) index" json:"email"`
 	EmailVerified        bool       `json:"emailVerified"`
 	Phone                string     `xorm:"varchar(100) index" json:"phone"`
+	PhoneVerified        bool       `json:"phoneVerified"`
+	LegacyEmail          string     `xorm:"varchar(100)" json:"-"`
+	LegacyPhone          string     `xorm:"varchar(100)" json:"-"`
 	CountryCode          string     `xorm:"varchar(6)" json:"countryCode"`
 	Region               string     `xorm:"varchar(100)" json:"region"`
 	Location             string     `xorm:"varchar(100)" json:"location"`
@@ -967,7 +973,7 @@ func GetDefaultUserUpdateColumns(isAdmin bool) []string {
 	columns := append([]string{}, userSelfColumns...)
 	if isAdmin {
 		columns = append(columns, "name", "id", "email", "phone", "country_code", "type", "mfa_items", "register_type", "register_source",
-			"is_admin", "is_forbidden", "is_deleted", "uid_number", "email_verified", "is_verified")
+			"is_admin", "is_forbidden", "is_deleted", "uid_number", "email_verified", "phone_verified", "is_verified")
 		columns = append(columns, userProviderColumns...)
 	}
 	return columns
@@ -1080,6 +1086,7 @@ func UpdateUser(id string, user *User, columns []string, isAdmin bool) (bool, er
 
 	if affected != 0 {
 		triggerUserForbiddenWebhook(oldUser, user, columns)
+		triggerUserDeletedWebhook(oldUser, user, columns)
 		if len(columns) == 0 || util.InSlice(columns, "is_forbidden") || util.InSlice(columns, "is_deleted") {
 			onUserAccessChanged(oldUser, user)
 		}
@@ -1168,6 +1175,7 @@ func UpdateUserForAllFields(id string, user *User) (bool, error) {
 
 	if affected != 0 {
 		triggerUserForbiddenWebhook(oldUser, user, nil)
+		triggerUserDeletedWebhook(oldUser, user, nil)
 	}
 
 	if affected != 0 && isUserAccessRevoked(oldUser, user, nil) {
@@ -1411,6 +1419,23 @@ func triggerUserForbiddenWebhook(oldUser *User, user *User, columns []string) {
 	}
 }
 
+// triggerUserDeletedWebhook sends "soft-delete-user" or "restore-user" once a soft deletion or its
+// undoing is saved, "purge-user" is sent by DeleteUser() when the user is removed for good
+func triggerUserDeletedWebhook(oldUser *User, user *User, columns []string) {
+	if columns != nil && !util.InSlice(columns, "is_deleted") {
+		return
+	}
+	if oldUser.IsDeleted == user.IsDeleted {
+		return
+	}
+
+	if user.IsDeleted {
+		TriggerWebhookForUser("soft-delete-user", user)
+	} else {
+		TriggerWebhookForUser("restore-user", user)
+	}
+}
+
 // TerminateUserAccess forces the user offline, it expires the user's tokens and drops all of its
 // sessions, in the same way as the "logout from all applications" flow. It does nothing when the
 // user has neither active tokens nor sessions, so it is safe to call it more than once
@@ -1472,7 +1497,23 @@ func deleteUserWithCleanup(user *User, forceHardDelete bool) (bool, error) {
 		return false, err
 	}
 
-	SendSsfEvent(user.Owner, SsfEventAccountPurged, user, "", nil)
+	oldUser, err := getUser(user.Owner, user.Name)
+	if err != nil {
+		return false, err
+	}
+
+	if !forceHardDelete {
+		organization, err := GetOrganizationByUser(user)
+		if err != nil {
+			return false, err
+		}
+		// Keep the associations of restorable users. A second deletion purges the account.
+		if organization != nil && organization.EnableSoftDeletion && oldUser != nil && !oldUser.IsDeleted {
+			user.IsDeleted = true
+			user.DeletedTime = util.GetCurrentTime()
+			return UpdateUser(user.GetId(), user, []string{"is_deleted", "deleted_time"}, false)
+		}
+	}
 
 	_, err = userEnforcer.DeleteGroupsForUser(user.GetId())
 	if err != nil {
@@ -1488,29 +1529,16 @@ func deleteUserWithCleanup(user *User, forceHardDelete bool) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if forceHardDelete {
-		return deleteUser(user)
-	}
 
-	organization, err := GetOrganizationByUser(user)
-	if err != nil {
-		return false, err
-	}
-	if organization != nil && organization.EnableSoftDeletion {
-		oldUser, err := getUser(user.Owner, user.Name)
-		if err != nil {
-			return false, err
+	affected, err := deleteUser(user)
+	if err == nil && affected {
+		if oldUser != nil {
+			user = oldUser
 		}
-
-		// Deleting a user that is already soft-deleted removes it permanently
-		if oldUser != nil && !oldUser.IsDeleted {
-			user.IsDeleted = true
-			user.DeletedTime = util.GetCurrentTime()
-			return UpdateUser(user.GetId(), user, []string{"is_deleted", "deleted_time"}, false)
-		}
+		SendSsfEvent(user.Owner, SsfEventAccountPurged, user, "", nil)
+		TriggerWebhookForUser("purge-user", user)
 	}
-
-	return deleteUser(user)
+	return affected, err
 }
 
 func GetUserInfo(user *User, scope string, aud string, host string) (*Userinfo, error) {

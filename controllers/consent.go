@@ -182,7 +182,7 @@ func (c *ApiController) GrantConsent() {
 		return
 	}
 
-	if !c.checkSigninCompleted(userObj) || !c.checkApplicationSignin(application, userObj) || !c.checkUserOfApplication(userObj, application) {
+	if !c.checkSigninCompleted(userObj) || !c.checkApplicationSignin(application, userObj) || !c.checkUserOfApplication(userObj, application) || !c.checkRequiredContact(application, userObj) {
 		return
 	}
 

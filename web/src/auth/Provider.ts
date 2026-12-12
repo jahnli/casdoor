@@ -472,6 +472,21 @@ export function getUpstreamPrompt(providerType: string): string {
   return prompt.split(" ").filter(value => allowed.includes(value)).join(" ");
 }
 
+// the identity providers whose authorize endpoint takes the OIDC max_age
+const MAX_AGE_PROVIDERS = ["Google", "AzureAD", "MicrosoftOnline", "Okta", "Auth0", "Casdoor", "Custom"];
+
+/**
+ * The max_age that the application sent to Casdoor's own authorize page, so that the upstream
+ * identity provider asks for credentials again instead of reusing an older session of its own
+ */
+export function getUpstreamMaxAge(providerType: string): string {
+  if (!MAX_AGE_PROVIDERS.includes(providerType)) {
+    return "";
+  }
+  const maxAge = new URLSearchParams(window.location.search).get("max_age") ?? "";
+  return /^\d+$/.test(maxAge) ? maxAge : "";
+}
+
 function appendParam(url: string, param: string, value: string) {
   if (!value || url.includes(`${param}=`)) {
     return url;
@@ -491,7 +506,8 @@ export function getAuthUrl(application: any, provider: any, method: string, code
   const type = Setting.isCustomOAuthType(provider?.type) ? "Custom" : provider?.type;
   const loginHintParam = LOGIN_HINT_PARAMS[type];
   const withHint = loginHintParam ? appendParam(url, loginHintParam, getLoginHint()) : url;
-  return appendParam(withHint, "prompt", getUpstreamPrompt(type));
+  const withPrompt = appendParam(withHint, "prompt", getUpstreamPrompt(type));
+  return appendParam(withPrompt, "max_age", getUpstreamMaxAge(type));
 }
 
 function buildAuthUrl(application: any, provider: any, method: string, code?: string) {
@@ -519,6 +535,7 @@ function buildAuthUrl(application: any, provider: any, method: string, code?: st
   const codeVerifier = generateCodeVerifier();
   const codeChallenge = generateCodeChallenge(codeVerifier);
   storeCodeVerifier(state, codeVerifier);
+  const pkceQuery = provider.enablePkce ? `&code_challenge=${codeChallenge}&code_challenge_method=S256` : "";
 
   if (provider.type === "AzureAD") {
     if (provider.domain !== "") {
@@ -611,7 +628,7 @@ function buildAuthUrl(application: any, provider: any, method: string, code?: st
   } else if (provider.type === "Alipay") {
     return `${endpoint}?app_id=${provider.clientId}&scope=auth_user&redirect_uri=${redirectUri}&state=${state}&response_type=code&scope=${scope}&display=popup`;
   } else if (provider.type === "Casdoor") {
-    return `${provider.domain}/login/oauth/authorize?client_id=${provider.clientId}&redirect_uri=${redirectUri}&state=${state}&response_type=code&scope=${scope}`;
+    return `${provider.domain}/login/oauth/authorize?client_id=${provider.clientId}&redirect_uri=${redirectUri}&state=${state}&response_type=code&scope=${scope}${pkceQuery}`;
   } else if (provider.type === "Infoflow") {
     return `${endpoint}?appid=${provider.clientId}&redirect_uri=${redirectUri}?state=${state}`;
   } else if (provider.type === "Apple") {
@@ -619,7 +636,7 @@ function buildAuthUrl(application: any, provider: any, method: string, code?: st
   } else if (provider.type === "Steam") {
     return `${endpoint}?openid.claimed_id=http://specs.openid.net/auth/2.0/identifier_select&openid.identity=http://specs.openid.net/auth/2.0/identifier_select&openid.mode=checkid_setup&openid.ns=http://specs.openid.net/auth/2.0&openid.realm=${redirectOrigin}&openid.return_to=${redirectUri}?state=${state}`;
   } else if (provider.type === "Okta") {
-    return `${provider.domain}/v1/authorize?client_id=${provider.clientId}&redirect_uri=${redirectUri}&state=${state}&response_type=code&scope=${scope}`;
+    return `${provider.domain}/v1/authorize?client_id=${provider.clientId}&redirect_uri=${redirectUri}&state=${state}&response_type=code&scope=${scope}${pkceQuery}`;
   } else if (provider.type === "Douyin" || provider.type === "TikTok") {
     return `${endpoint}?client_key=${provider.clientId}&redirect_uri=${redirectUri}&state=${state}&response_type=code&scope=${scope}`;
   } else if (provider.type === "Kwai") {
