@@ -3,7 +3,7 @@ import i18next from "i18next";
 import * as Cookie from "cookie";
 import {ChevronDown, LogOut, Settings} from "lucide-react";
 import {useLocation, useNavigate} from "react-router-dom";
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
+import {UserAvatar, UserAvatarInline} from "@semi-intl/avatar/avatar";
 import {SidebarTrigger} from "@/components/ui/sidebar";
 import {
   DropdownMenu,
@@ -58,7 +58,7 @@ export function Header({onOpenPalette}: {onOpenPalette: () => void}) {
     }
   })();
 
-  const avatarUrl = Setting.getEffectiveAvatarUrl(account);
+  const identity = Setting.getAvatarUser(account, Setting.isAdminUser(account) ? `${account.owner}/${account.name}` : account.name);
   const showOrganizationSelect = Setting.isAdminUser(account) && !location.pathname.startsWith("/trees");
 
   return (
@@ -73,7 +73,7 @@ export function Header({onOpenPalette}: {onOpenPalette: () => void}) {
           <OrganizationSelect
             withAll
             value={organization}
-            className="hidden h-8 w-[190px] sm:flex"
+            className="hidden h-8 w-32 sm:flex lg:w-[190px]"
             onChange={(value) => {
               setOrganizationState(value);
               Setting.setOrganization(value);
@@ -86,25 +86,14 @@ export function Header({onOpenPalette}: {onOpenPalette: () => void}) {
 
         <DropdownMenu {...accountMenu.root}>
           <DropdownMenuTrigger asChild {...accountMenu.trigger}>
-            <button type="button" className="ml-1 flex items-center gap-2 rounded-md p-1 hover:bg-accent">
-              <Avatar className="h-8 w-8">
-                {avatarUrl ? <AvatarImage src={avatarUrl} alt={account.name} /> : null}
-                <AvatarFallback style={{backgroundColor: Setting.getAvatarColor(account.name), color: "#fff"}}>
-                  {(account.name || "?").charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <span className="hidden max-w-[160px] truncate text-sm md:inline">
-                {account.displayName || account.name}
-              </span>
+            <button type="button" className="ml-1 flex max-w-28 items-center gap-2 rounded-md p-1 hover:bg-accent lg:max-w-56">
+              <UserAvatarInline user={identity} />
               <ChevronDown className="h-3.5 w-3.5 opacity-60" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56" {...accountMenu.content}>
-            <DropdownMenuLabel className="truncate font-normal">
-              <div className="text-sm font-medium">{account.displayName || account.name}</div>
-              <div className="truncate text-xs text-muted-foreground">
-                {Setting.isAdminUser(account) ? `${account.owner}/${account.name}` : account.name}
-              </div>
+            <DropdownMenuLabel>
+              <UserAvatar user={identity} />
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => navigate("/account")}>

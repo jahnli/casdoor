@@ -4,7 +4,7 @@ import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
 import {ShieldCheck, Users} from "lucide-react";
 import {UnauthorizedPage} from "@/components/common/UnauthorizedPage";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
+import {UserAvatar} from "@semi-intl/avatar/avatar";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
@@ -328,8 +328,6 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
 
   const isSelfOrAdmin = isSelf || isAdmin;
 
-  const avatarUrl = Setting.getEffectiveAvatarUrl(user);
-
   const extraInputs: Record<string, React.ReactNode> = {
     "Deleted time": <Input value={Setting.getFormattedDate(user.deletedTime) ?? ""} disabled />,
     "Last signin time": <Input value={Setting.getFormattedDate(user.lastSigninTime) ?? ""} disabled />,
@@ -375,14 +373,9 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
     ),
     "Avatar": (
       <AccountItemRow name="Avatar" labelKey="general:Avatar">
-        <div className="flex items-center gap-3">
-          <Avatar className="h-16 w-16">
-            {avatarUrl ? <AvatarImage src={avatarUrl} alt={user.name} /> : null}
-            <AvatarFallback style={{backgroundColor: Setting.getAvatarColor(user.name ?? "?"), color: "#fff"}}>
-              {(user.name || "?").charAt(0).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <Input value={user.avatar ?? ""} onChange={(e) => updateField("avatar", e.target.value)} />
+        <div className="flex flex-wrap items-center gap-3">
+          <UserAvatar user={Setting.getAvatarUser(user)} size="large" width="list" />
+          <Input className="min-w-40 flex-1" value={user.avatar ?? ""} onChange={(e) => updateField("avatar", e.target.value)} />
           {/* the upload creates a resource owned by the user, so it needs the user to exist */}
           {mode === "add" ? null : (
             <CropperDivModal

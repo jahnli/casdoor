@@ -1,6 +1,7 @@
 import * as React from "react";
 import i18next from "i18next";
 import {Link} from "react-router-dom";
+import {UserCell, UserReference} from "@/components/user/UserCell";
 import {Badge} from "@/components/ui/badge";
 import {Switch} from "@/components/ui/switch";
 import type {ColumnDef, ColumnFilterOption} from "@/components/crud/types";
@@ -122,6 +123,32 @@ export function tagsColumn<T>(options: {
   };
 }
 
+export function userColumn(options: {
+  dataIndex?: string;
+  title?: React.ReactNode;
+  organizationField?: string;
+  fixed?: "left";
+  searchable?: boolean;
+  linkToUser?: boolean;
+  allowQualifiedName?: boolean;
+} = {}): ColumnDef {
+  const {organizationField = "owner", linkToUser = true} = options;
+  return {
+    dataIndex: options.dataIndex ?? "user",
+    title: options.title ?? i18next.t("general:User"),
+    fixed: options.fixed,
+    width: 200,
+    sortable: true,
+    searchable: options.searchable ?? true,
+    render: (value, record) => {
+      if (options.allowQualifiedName && value?.includes("/")) {
+        return <UserReference id={value} />;
+      }
+      return <UserCell user={record.auditUser} organization={record[organizationField]} name={value} linkToUser={linkToUser} />;
+    },
+  };
+}
+
 /** Renders a list of "owner/name" references as links to their edit pages. */
 export function refsColumn<T>(options: {
   dataIndex: string;
@@ -149,6 +176,9 @@ export function refsColumn<T>(options: {
           {items.map((item: any) => {
             const id = typeof item === "string" ? item : `${item.owner}/${item.name}`;
             const label = typeof item === "string" ? Setting.getShortName(item) : item.name;
+            if (urlPrefix === "/users") {
+              return <UserReference key={id} id={id} label={label} />;
+            }
             return (
               <Badge key={id} variant="secondary" className="font-normal">
                 <Link to={`${urlPrefix}/${id}`} className="underline-offset-2 hover:underline">

@@ -7,15 +7,6 @@
 @tailwind components;
 @tailwind utilities;
 
-.si-identity.casdoor-user-identity,
-.si-hover-card.casdoor-user-identity {
-  --si-text: hsl(var(--popover-foreground));
-  --si-muted: hsl(var(--muted-foreground));
-  --si-surface: hsl(var(--popover));
-  --si-border: hsl(var(--border));
-  --si-accent: hsl(var(--primary));
-}
-
 @layer base {
   :root {
     --background: 0 0% 100%;

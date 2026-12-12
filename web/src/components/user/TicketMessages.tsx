@@ -1,7 +1,8 @@
 import * as React from "react";
 import i18next from "i18next";
+import {UserAvatarInline} from "@semi-intl/avatar/avatar";
 import dayjs from "dayjs";
-import {Send, User} from "lucide-react";
+import {Send} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {Textarea} from "@/components/ui/textarea";
@@ -63,22 +64,13 @@ export function TicketMessages({
           <div className="p-4 text-center text-sm text-muted-foreground">{i18next.t("general:No data")}</div>
         ) : (
           (messages ?? []).map((message: any, index: number) => (
-            <div key={index} className="flex gap-3 p-3">
-              <div
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white ${
-                  message.isAdmin ? "bg-primary" : "bg-success"
-                }`}
-              >
-                <User className="h-4 w-4" />
+            <div key={index} className="space-y-1 p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <UserAvatarInline user={{name: message.author || "-"}} />
+                {message.isAdmin ? <Badge variant="secondary">{i18next.t("general:Admin")}</Badge> : null}
+                <span className="text-xs text-muted-foreground">{Setting.getFormattedDate(message.timestamp)}</span>
               </div>
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium">{message.author}</span>
-                  {message.isAdmin ? <Badge variant="secondary">{i18next.t("general:Admin")}</Badge> : null}
-                  <span className="text-xs text-muted-foreground">{Setting.getFormattedDate(message.timestamp)}</span>
-                </div>
-                <p className="whitespace-pre-wrap break-words text-sm">{message.text}</p>
-              </div>
+              <p className="whitespace-pre-wrap break-words text-sm">{message.text}</p>
             </div>
           ))
         )}

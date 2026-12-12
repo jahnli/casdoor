@@ -5,7 +5,7 @@ import {Button} from "@/components/ui/button";
 import {Checkbox} from "@/components/ui/checkbox";
 import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
-import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
+import {UserAvatar} from "@semi-intl/avatar/avatar";
 import {Alert, AlertDescription} from "@/components/ui/alert";
 import {CustomHtml, CustomStyle} from "@/components/common/CustomHtml";
 import {isTrustedApplication} from "@/lib/custom-html";
@@ -1798,18 +1798,7 @@ export default function LoginPage({type = "login", application: applicationProp,
               className="h-14 w-full justify-start gap-3 px-3 text-left"
               onClick={loginAsCurrentAccount}
             >
-              <Avatar className="h-9 w-9 shrink-0">
-                {Setting.getEffectiveAvatarUrl(account) ? (
-                  <AvatarImage src={Setting.getEffectiveAvatarUrl(account)} alt={accountTitle} />
-                ) : null}
-                <AvatarFallback style={{backgroundColor: Setting.getAvatarColor(account.name), color: "#fff"}}>
-                  {(accountTitle || "?").charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <span className="flex min-w-0 flex-1 flex-col font-normal">
-                <span className="truncate">{accountTitle}</span>
-                {accountSubtitle ? <span className="truncate text-[13px] text-[#4b5672]">{accountSubtitle}</span> : null}
-              </span>
+              <UserAvatar user={{name: accountTitle, userId: accountSubtitle, avatarUrl: Setting.getEffectiveAvatarUrl(account)}} />
             </Button>
             <AuthDivider label={i18next.t("login:Or sign in with another account")} />
           </div>

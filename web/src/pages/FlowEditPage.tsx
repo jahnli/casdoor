@@ -14,6 +14,7 @@
 
 import * as React from "react";
 import i18next from "i18next";
+import {UserAvatarInline} from "@semi-intl/avatar/avatar";
 import {useParams} from "react-router-dom";
 import {FlaskConical, Sparkles} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
@@ -257,7 +258,7 @@ function RunsPanel({record}: {record: any}) {
               <div key={run.name} className="text-sm">
                 <button type="button" className="flex w-full flex-wrap items-center gap-3 px-3 py-2 text-left hover:bg-muted/40" onClick={() => setOpen(open === run.name ? "" : run.name)}>
                   <span className="tabular-nums text-muted-foreground">{Setting.getFormattedDate(run.createdTime)}</span>
-                  <span className="font-medium">{run.user}</span>
+                  {run.user ? <UserAvatarInline user={{name: run.user}} size="small" /> : null}
                   {run.application ? <span className="text-muted-foreground">{run.application}</span> : null}
                   <FlowRunStatusBadge status={run.status} />
                   <span className="ml-auto tabular-nums text-xs text-muted-foreground">{run.durationMs} ms</span>

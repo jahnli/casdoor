@@ -1,5 +1,6 @@
 import * as React from "react";
 import i18next from "i18next";
+import {UserAvatarInline} from "@semi-intl/avatar/avatar";
 import {Input} from "@/components/ui/input";
 import {Switch} from "@/components/ui/switch";
 import {Button} from "@/components/ui/button";
@@ -88,7 +89,7 @@ function TestTokenDialog({application, open, onClose}: {application: any; open: 
     [i18next.t("provider:Subject"), result.subject],
     [i18next.t("application:Audience"), (result.audience ?? []).join(", ")],
     [i18next.t("application:Matched row"), result.row > 0 ? result.row : "-"],
-    [i18next.t("general:User"), result.user || "-"],
+    [i18next.t("general:User"), result.user ? <UserAvatarInline user={{name: result.user}} /> : "-"],
   ] : [];
 
   return (

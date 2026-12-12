@@ -14,6 +14,7 @@
 
 import * as React from "react";
 import i18next from "i18next";
+import {UserAvatarInline} from "@semi-intl/avatar/avatar";
 import {Laptop} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {probeDeviceAgent, type DeviceAgentAccount} from "@/lib/device-agent";
@@ -45,7 +46,7 @@ export function TrustedDeviceSignin({application, onSignin}: {application: any; 
       <div className="mb-2 flex items-center gap-2 text-sm">
         <Laptop className="size-4 text-primary" />
         <span className="text-muted-foreground">{i18next.t("login:This computer is a trusted device of")}</span>
-        <span className="font-medium">{account.displayName || account.user}</span>
+        <UserAvatarInline user={{name: account.displayName || account.user}} size="small" />
       </div>
       <Button type="button" className="w-full" onClick={() => onSignin(account)}>
         {i18next.t("login:Sign in with this device")}

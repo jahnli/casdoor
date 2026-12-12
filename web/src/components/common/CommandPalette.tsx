@@ -1,6 +1,7 @@
 import * as React from "react";
 import i18next from "i18next";
-import {AppWindow, Building2, CornerDownLeft, Search, User} from "lucide-react";
+import {UserAvatar} from "@semi-intl/avatar/avatar";
+import {AppWindow, Building2, CornerDownLeft, Search} from "lucide-react";
 import {useNavigate} from "react-router-dom";
 import {
   CommandDialog,
@@ -21,9 +22,9 @@ import * as Setting from "@/lib/setting";
 interface Hit {
   key: string;
   to: string;
-  label: string;
+  label: React.ReactNode;
   hint?: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   group: string;
 }
 
@@ -74,9 +75,7 @@ function useObjectSearch(term: string, open: boolean) {
           ...rows(users).map((user: any) => ({
             key: `user/${user.owner}/${user.name}`,
             to: `/users/${user.owner}/${user.name}`,
-            label: user.displayName || user.name,
-            hint: `${user.owner}/${user.name}`,
-            icon: <User />,
+            label: <UserAvatar user={Setting.getAvatarUser(user, `${user.owner}/${user.name}`)} />,
             group: i18next.t("general:Users"),
           })),
           ...rows(applications).map((application: any) => ({
@@ -182,7 +181,7 @@ export function CommandPalette({open, onOpenChange}: {open: boolean; onOpenChang
             {groupHits.map((hit) => (
               <CommandItem key={hit.key} value={`${term} ${hit.key}`} onSelect={() => go(hit.to)}>
                 {hit.icon}
-                <span className="flex-1 truncate">{hit.label}</span>
+                {typeof hit.label === "string" ? <span className="flex-1 truncate">{hit.label}</span> : hit.label}
                 {hit.hint && hit.hint !== hit.label ? (
                   <span className="truncate text-xs text-muted-foreground">{hit.hint}</span>
                 ) : null}
@@ -217,8 +216,8 @@ export function CommandPaletteTrigger({onOpen}: {onOpen: () => void}) {
       className="hidden h-8 items-center gap-2 rounded-md border border-input bg-background px-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:flex"
     >
       <Search className="h-3.5 w-3.5" />
-      <span>{i18next.t("general:Search")}</span>
-      <kbd className="ml-1 rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium leading-none">
+      <span className="sr-only lg:not-sr-only">{i18next.t("general:Search")}</span>
+      <kbd className="ml-1 hidden rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium leading-none lg:inline">
         {isMac ? "⌘" : "Ctrl+"}K
       </kbd>
     </button>

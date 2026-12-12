@@ -1,8 +1,8 @@
 import * as React from "react";
 import i18next from "i18next";
-import {Link, useLocation, useParams} from "react-router-dom";
+import {useLocation, useParams} from "react-router-dom";
 import {MapTable} from "@/components/crud/MapTable";
-import {Badge} from "@/components/ui/badge";
+import {UserReference} from "@/components/user/UserCell";
 import {SimpleEditPage, type EditField} from "@/components/crud/SimpleEditPage";
 import {useAccount} from "@/hooks/use-account";
 import {useGroupOptions, useOrganizationOptions} from "@/hooks/use-options";
@@ -62,9 +62,7 @@ export default function GroupEditPage() {
         return (
           <div className="flex flex-wrap gap-1">
             {users.map((user) => (
-              <Link key={user} to={`/users/${user}`}>
-                <Badge variant="secondary" className="font-normal hover:bg-secondary/70">{user}</Badge>
-              </Link>
+              <UserReference key={user} id={user} />
             ))}
           </div>
         );

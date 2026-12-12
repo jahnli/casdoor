@@ -1,8 +1,6 @@
 import * as React from "react";
 import {Link} from "react-router-dom";
-import {UserAvatar, type UserAvatarHoverCard} from "@semi-intl/avatar/avatar";
-import i18next from "i18next";
-import {Shield} from "lucide-react";
+import {UserAvatar, UserAvatarInline, type UserAvatarProfile, type UserAvatarSize} from "@semi-intl/avatar/avatar";
 import * as UserBackend from "@/backend/UserBackend";
 import * as Setting from "@/lib/setting";
 
@@ -21,99 +19,87 @@ function loadUser(organization: string, name: string) {
   return pending;
 }
 
-function getHoverCard(user: any, avatarUrl: string): UserAvatarHoverCard {
-  const properties = user.properties ?? {};
-  const isFemale = user.gender === "Female";
-  const hasGender = isFemale || user.gender === "Male";
-  const fields: [key: string, chineseLabel: string, value: string | number | null | undefined][] = [
-    ["user:Department name", "部门", properties.department],
-    ["user:Job level", "岗位职级", properties.job_level],
-    ["user:Work date", "入职日期", properties.job_date],
-    ["general:Email", "邮箱", user.email],
-    ["user:Job number", "工号", properties.job_number],
-    ["user:Job type", "职务", properties.job_type],
-    ["user:Job description", "职位描述", properties.job_description],
-    ["general:Phone", "手机号", user.phone],
-    ["user:Birthday", "出生日期", user.birthday],
-    ["user:Ethnicity", "民族", properties.ethnicity],
-    ["user:Location", "探亲地", user.location],
-    ["user:Homepage", "个人主页", user.homepage],
-  ];
-  const isChinese = Setting.getLanguage() === "zh";
-
+export function getEmployment(properties?: Record<string, unknown>) {
   return {
+    department: String(properties?.department ?? "").trim(),
+    jobLevel: String(properties?.job_level ?? "").trim(),
+    hireDate: String(properties?.job_date ?? "").trim(),
+  };
+}
+
+function getProfile(user: any, avatarUrl: string): UserAvatarProfile {
+  const properties = user.properties ?? {};
+  return {
+    ...getEmployment(properties),
     backgroundUrl: properties.coverUrl,
     avatarUrl,
     name: user.displayName || user.name,
     userId: user.displayName && user.displayName !== user.name ? user.name : undefined,
     description: user.bio,
     company: user.affiliation,
-    badges: hasGender || user.isAdmin ? (
-      <>
-        {hasGender && (
-          <span aria-label={user.gender} className={isFemale ? "text-pink-500" : "text-sky-500"}>
-            {isFemale ? "♀" : "♂"}
-          </span>
-        )}
-        {user.isAdmin && <Shield size={14} className="shrink-0 text-primary" aria-label={i18next.t("user:Is admin")} />}
-      </>
-    ) : undefined,
-    fields: fields.map(([key, chineseLabel, value]) => ({
-      label: isChinese ? chineseLabel : i18next.t(key),
-      value,
-    })),
+    gender: user.gender,
+    roles: user.isAdmin ? ["admin"] : undefined,
+    email: user.email,
+    employeeNumber: properties.job_number,
+    jobTitle: properties.job_type,
+    jobDescription: properties.job_description,
+    phone: user.phone,
+    birthday: user.birthday,
+    ethnicity: properties.ethnicity,
+    hometown: user.location,
+    homepage: user.homepage,
   };
 }
 
-export function UserCell({user, organization, name, linkToUser = false}: {
+export function UserAccountLabel({user, withOwner = false}: {user: any; withOwner?: boolean}) {
+  if (!user?.name) {
+    return null;
+  }
+  const name = withOwner && user.owner ? `${user.owner}/${user.name}` : user.name;
+  return <UserAvatarInline user={{name, avatarUrl: Setting.getEffectiveAvatarUrl(user)}} />;
+}
+
+export function UserReference({id, label = id}: {id: string; label?: string}) {
+  return (
+    <Link to={`/users/${id}`} title={id}>
+      <UserAvatarInline user={{name: label}} size="small" />
+    </Link>
+  );
+}
+
+export function UserCell({user, organization, name, size, linkToUser = false}: {
   user?: any;
   organization?: string;
   name?: string;
+  size?: UserAvatarSize;
   linkToUser?: boolean;
 }) {
   const [loaded, setLoaded] = React.useState<{organization: string; name: string; user: any} | null>(null);
 
-  React.useEffect(() => {
-    if (user || !organization || !name) {
-      return;
-    }
-    let active = true;
-    loadUser(organization, name).then((result) => {
-      if (active) {
-        setLoaded({organization, name, user: result});
-      }
-    });
-    return () => { active = false; };
-  }, [user, organization, name]);
-
-  const resolved = loaded !== null && loaded.organization === organization && loaded.name === name;
-  const profile = user ?? (resolved ? loaded.user : null);
-  const record = profile ?? {owner: organization, name};
+  const resolved = loaded && loaded.organization === organization && loaded.name === name ? loaded.user : null;
+  const record = user ?? resolved ?? {owner: organization, name};
   if (!record.name) {
     return null;
   }
-  if (!user && organization && name && !resolved) {
-    return <div className="h-7" />;
-  }
 
-  const avatarUrl = Setting.getEffectiveAvatarUrl(record);
-  const profilePath = `/users/${record.owner}/${encodeURIComponent(record.name)}`;
+  const identity = Setting.getAvatarUser(record);
+  const owner = record.owner || organization;
+  const profilePath = `/users/${owner}/${encodeURIComponent(record.name)}`;
   return (
     <UserAvatar
-      user={{name: record.displayName || record.name, userId: record.name, avatarUrl}}
-      size={28}
-      className="casdoor-user-identity w-fit"
-      nameClassName={record.displayName ? undefined : "hidden"}
-      href={avatarUrl || undefined}
+      user={identity}
+      size={size}
+      width="list"
+      href={identity.avatarUrl || undefined}
       target="_blank"
-      hoverCard={getHoverCard(record, avatarUrl)}
-      hoverClassName="casdoor-user-identity"
-      renderText={linkToUser ? (text, field) => text && (
-        <Link
-          to={profilePath}
-          tabIndex={field === "userId" && record.displayName ? -1 : undefined}
-          className="underline-offset-4 hover:underline focus-visible:underline"
-        >
+      locale={Setting.getLanguage()}
+      profile={getProfile(record, identity.avatarUrl)}
+      onHoverOpen={!user && !resolved && organization && name ? async() => {
+        const profile = await loadUser(organization, name);
+        setLoaded({organization, name, user: profile});
+      } : undefined}
+      renderText={linkToUser && owner ? (text, field) => (
+        <Link to={profilePath} title={text} tabIndex={field === "userId" ? -1 : undefined}>
           {text}
         </Link>
       ) : undefined}

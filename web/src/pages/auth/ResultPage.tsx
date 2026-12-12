@@ -1,5 +1,6 @@
 import * as React from "react";
 import i18next from "i18next";
+import {UserAvatarInline} from "@semi-intl/avatar/avatar";
 import {CheckCircle2, Clock} from "lucide-react";
 import {useLocation, useParams} from "react-router-dom";
 import {Button} from "@/components/ui/button";
@@ -54,7 +55,7 @@ export default function ResultPage() {
             <p className="text-sm text-muted-foreground">{i18next.t("signup:Please click the below button to sign in")}</p>
           </>
         )}
-        {username ? <p className="text-sm font-medium">{username}</p> : null}
+        {username ? <UserAvatarInline user={{name: username}} /> : null}
         <Button className="w-full" onClick={() => Setting.goToLink(signinUrl)}>
           {i18next.t("login:Sign In")}
         </Button>

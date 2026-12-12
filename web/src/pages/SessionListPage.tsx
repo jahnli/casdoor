@@ -3,10 +3,9 @@ import i18next from "i18next";
 import {Link} from "react-router-dom";
 import {X} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
-import {UserCell} from "@/components/user/UserCell";
 import {ConfirmButton} from "@/components/common/ConfirmButton";
 import {CrudListPage} from "@/components/crud/CrudListPage";
-import {dateColumn} from "@/components/crud/columns";
+import {dateColumn, userColumn} from "@/components/crud/columns";
 import type {ColumnDef} from "@/components/crud/types";
 import {useOrganizationFilter} from "@/hooks/use-organization";
 import * as SessionBackend from "@/backend/SessionBackend";
@@ -77,17 +76,7 @@ export default function SessionListPage() {
   };
 
   const columns: ColumnDef<any>[] = [
-    {
-      dataIndex: "name",
-      title: i18next.t("general:User"),
-      width: 200,
-      fixed: "left",
-      sortable: true,
-      searchable: true,
-      render: (value, record) => (
-        <UserCell user={record.auditUser} organization={record.owner} name={value} linkToUser />
-      ),
-    },
+    userColumn({dataIndex: "name", fixed: "left"}),
     {
       dataIndex: "owner",
       title: i18next.t("general:Organization"),

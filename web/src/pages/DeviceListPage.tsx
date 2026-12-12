@@ -15,7 +15,7 @@
 import i18next from "i18next";
 import {Badge} from "@/components/ui/badge";
 import {CrudListPage} from "@/components/crud/CrudListPage";
-import {clientIpColumn, dateColumn, textColumn, valueFilters} from "@/components/crud/columns";
+import {clientIpColumn, dateColumn, textColumn, userColumn, valueFilters} from "@/components/crud/columns";
 import type {ColumnDef} from "@/components/crud/types";
 import {useRequestOrganization} from "@/hooks/use-organization";
 import * as DeviceBackend from "@/backend/DeviceBackend";
@@ -85,7 +85,7 @@ export default function DeviceListPage() {
 
   const columns: ColumnDef<any>[] = [
     textColumn({dataIndex: "displayName", title: i18next.t("entry:Device"), searchable: true, width: 180}),
-    textColumn({dataIndex: "user", title: i18next.t("general:User"), searchable: true, width: 130}),
+    userColumn({linkToUser: false}),
     {
       dataIndex: "platform",
       title: i18next.t("device:Platform"),

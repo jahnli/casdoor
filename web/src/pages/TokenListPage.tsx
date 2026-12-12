@@ -1,8 +1,7 @@
 import i18next from "i18next";
 import {Link} from "react-router-dom";
-import {UserCell} from "@/components/user/UserCell";
 import {CrudListPage} from "@/components/crud/CrudListPage";
-import {dateColumn, linkColumn, textColumn} from "@/components/crud/columns";
+import {dateColumn, linkColumn, textColumn, userColumn} from "@/components/crud/columns";
 import type {ColumnDef} from "@/components/crud/types";
 import {useAccount} from "@/hooks/use-account";
 import {useOrganizationFilter} from "@/hooks/use-organization";
@@ -16,17 +15,7 @@ export default function TokenListPage() {
   const organizationName = useOrganizationFilter();
 
   const columns: ColumnDef<any>[] = [
-    {
-      dataIndex: "user",
-      title: i18next.t("general:User"),
-      width: 200,
-      fixed: "left",
-      sortable: true,
-      searchable: true,
-      render: (value, record) => (
-        <UserCell user={record.auditUser} organization={record.organization} name={value} linkToUser />
-      ),
-    },
+    userColumn({organizationField: "organization", fixed: "left"}),
     linkColumn({dataIndex: "name", to: (r) => `/tokens/${r.name}`, width: 170, fixed: false}),
     dateColumn(),
     {

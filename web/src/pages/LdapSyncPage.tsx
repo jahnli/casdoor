@@ -1,5 +1,6 @@
 import * as React from "react";
 import i18next from "i18next";
+import {UserAvatarInline} from "@semi-intl/avatar/avatar";
 import {Link, useNavigate, useParams} from "react-router-dom";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
@@ -180,7 +181,7 @@ export default function LdapSyncPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center justify-between gap-2">
-                          <span>{user.cn}</span>
+                          <UserAvatarInline user={{name: user.cn || user.uid || "-"}} />
                           <Badge variant={exists ? "success" : "destructive"}>
                             {i18next.t(exists ? "ldap:synced" : "ldap:unsynced")}
                           </Badge>

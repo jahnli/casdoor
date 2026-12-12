@@ -1,5 +1,6 @@
 import * as React from "react";
 import i18next from "i18next";
+import {UserAvatarInline} from "@semi-intl/avatar/avatar";
 import {Copy, RefreshCw, ShieldCheck} from "lucide-react";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {Badge} from "@/components/ui/badge";
@@ -125,7 +126,7 @@ function RecentStepUps({application}: {application: any}) {
             {records.map((r) => (
               <TableRow key={`${r.owner}/${r.name}`}>
                 <TableCell className="whitespace-nowrap">{Setting.getFormattedDate(r.createdTime)}</TableCell>
-                <TableCell>{`${r.owner}/${r.user}`}</TableCell>
+                <TableCell><UserAvatarInline user={{name: `${r.owner}/${r.user}`}} /></TableCell>
                 <TableCell>{getStepUpMethodName(r.mfaType)}</TableCell>
                 <TableCell className="max-w-[16rem] truncate">{r.action}</TableCell>
                 <TableCell>

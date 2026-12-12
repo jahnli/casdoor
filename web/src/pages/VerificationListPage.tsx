@@ -1,7 +1,6 @@
 import i18next from "i18next";
-import {UserCell} from "@/components/user/UserCell";
 import {CrudListPage} from "@/components/crud/CrudListPage";
-import {boolColumn, clientIpColumn, dateColumn, organizationColumn, textColumn} from "@/components/crud/columns";
+import {boolColumn, clientIpColumn, dateColumn, organizationColumn, textColumn, userColumn} from "@/components/crud/columns";
 import type {ColumnDef} from "@/components/crud/types";
 import {useOrganizationFilter} from "@/hooks/use-organization";
 import * as VerificationBackend from "@/backend/VerificationBackend";
@@ -12,17 +11,7 @@ export default function VerificationListPage() {
   const owner = useOrganizationFilter();
 
   const columns: ColumnDef<any>[] = [
-    {
-      dataIndex: "user",
-      title: i18next.t("general:User"),
-      width: 200,
-      fixed: "left",
-      sortable: true,
-      searchable: true,
-      render: (value, record) => (
-        <UserCell user={record.auditUser} organization={record.owner} name={value} linkToUser />
-      ),
-    },
+    userColumn({fixed: "left"}),
     organizationColumn(140, "owner"),
     textColumn({dataIndex: "name", title: i18next.t("general:Name"), width: 180, searchable: true}),
     dateColumn(),

@@ -1,10 +1,9 @@
 import * as React from "react";
 import i18next from "i18next";
-import {UserActivityTime, UserEmploymentOverview} from "@semi-intl/user-cells/user-cells";
-import "@semi-intl/user-cells/styles.css?user-table-cells";
+import {UserActivityTime, UserEmploymentOverview} from "@semi-intl/avatar/user-cells";
 import {Badge} from "@/components/ui/badge";
 import {Link, useNavigate, useParams, useSearchParams} from "react-router-dom";
-import {UserCell} from "@/components/user/UserCell";
+import {getEmployment, UserAccountLabel, UserCell} from "@/components/user/UserCell";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -110,7 +109,7 @@ export default function UserListPage({
       searchPlaceholder: i18next.t("general:Search name or username"),
       render: (_value, record) => (
         <div className="space-y-1">
-          <UserCell user={record} />
+          <UserCell user={record} size="small" />
           {record.pendingApproval ? <Badge variant="outline">{i18next.t("user:Pending approval")}</Badge> : null}
         </div>
       ),
@@ -121,12 +120,7 @@ export default function UserListPage({
       title: i18next.t("user:Employment overview"),
       width: 260,
       render: (_value, {properties}) => (
-        <UserEmploymentOverview
-          locale={locale}
-          department={String(properties?.department ?? "").trim()}
-          jobLevel={String(properties?.job_level ?? "").trim()}
-          hireDate={String(properties?.job_date ?? "").trim()}
-        />
+        <UserEmploymentOverview locale={locale} {...getEmployment(properties)} />
       ),
     },
     {
@@ -260,7 +254,7 @@ export default function UserListPage({
                   <AlertDialogTitle>
                     {forbidding?.isForbidden ? i18next.t("user:Allow this user to sign in again?") : i18next.t("user:Forbid this user from signing in?")}
                   </AlertDialogTitle>
-                  <AlertDialogDescription>{forbidding ? `${forbidding.owner}/${forbidding.name}` : null}</AlertDialogDescription>
+                  <AlertDialogDescription><UserAccountLabel user={forbidding} withOwner /></AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel disabled={saving}>{i18next.t("general:Cancel")}</AlertDialogCancel>
@@ -306,7 +300,7 @@ export default function UserListPage({
             key: "approve",
             label: i18next.t("user:Approve signup"),
             destructive: false,
-            confirm: {title: i18next.t("user:Sure to approve"), description: `${record.name ?? ""}`},
+            confirm: {title: i18next.t("user:Sure to approve"), description: <UserAccountLabel user={record} />},
             onSelect: () =>
               UserBackend.getUser(record.owner, record.name)
                 .then((res: any) => {
@@ -349,7 +343,7 @@ export default function UserListPage({
             label: i18next.t("general:remove"),
             disabled: isProtected(record),
             // "remove from group", not "delete", so it asks its own question
-            confirm: {title: i18next.t("general:Sure to remove"), description: `${record.name ?? ""}`},
+            confirm: {title: i18next.t("general:Sure to remove"), description: <UserAccountLabel user={record} />},
             onSelect: () =>
               UserBackend.removeUserFromGroup({groupName, owner: record.owner, name: record.name})
                 .then((res: any) => {

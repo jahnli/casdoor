@@ -1,6 +1,6 @@
 import i18next from "i18next";
 import {CrudListPage} from "@/components/crud/CrudListPage";
-import {dateColumn, linkColumn, textColumn} from "@/components/crud/columns";
+import {dateColumn, linkColumn, textColumn, userColumn} from "@/components/crud/columns";
 import type {ColumnDef} from "@/components/crud/types";
 import {enumColumn, TICKET_STATES} from "@/lib/enum-labels";
 import {useAccount} from "@/hooks/use-account";
@@ -18,7 +18,7 @@ export default function TicketListPage() {
     dateColumn("updatedTime", i18next.t("general:Updated time")),
     textColumn({dataIndex: "displayName", title: i18next.t("general:Display name"), searchable: true, width: 170}),
     textColumn({dataIndex: "title", title: i18next.t("general:Title"), searchable: true, width: 240}),
-    textColumn({dataIndex: "user", title: i18next.t("general:User"), width: 130, searchable: true, link: (v) => `/users/${v}`}),
+    userColumn({allowQualifiedName: true}),
     enumColumn({dataIndex: "state", title: i18next.t("general:State"), map: TICKET_STATES}),
   ];
 

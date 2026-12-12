@@ -175,22 +175,6 @@ export function getCountryImage(country) {
   );
 }
 
-export function getAvatarPlaceholder(name, size = 40) {
-  return (
-    <div
-      className="flex shrink-0 items-center justify-center rounded-full font-bold text-white"
-      style={{
-        backgroundColor: getAvatarColor(name),
-        fontSize: Math.round(size * 0.44),
-        height: size,
-        width: size,
-      }}
-    >
-      {(name || "?").charAt(0).toUpperCase()}
-    </div>
-  );
-}
-
 export function getProviderLogo(provider) {
   const idp = provider.type.toLowerCase().trim().split(" ")[0];
   const url = getProviderLogoURL(provider);
@@ -1373,32 +1357,13 @@ export function getFriendlyFileSize(size) {
   return `${num} ${"KMGTPEZY"[i - 1]}B`;
 }
 
-function getHashInt(s) {
-  let hash = 0;
-  if (s.length !== 0) {
-    for (let i = 0; i < s.length; i++) {
-      const char = s.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash;
-    }
-  }
-
-  if (hash < 0) {
-    hash = -hash;
-  }
-  return hash;
-}
-
-export function getAvatarColor(s) {
-  const colorList = ["#f56a00", "#7265e6", "#ffbf00", "#00a2ae"];
-  const hash = getHashInt(s);
-  return colorList[hash % 4];
-}
-
 export function getEffectiveAvatarUrl(user) {
   return user.avatar || user.permanentAvatar || "";
 }
 
+export function getAvatarUser(user, userId = user.name) {
+  return {name: user.displayName || user.name || "", userId, avatarUrl: getEffectiveAvatarUrl(user)};
+}
 
 export function getLanguageText(text) {
   if (!text) {

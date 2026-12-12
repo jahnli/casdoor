@@ -1,5 +1,6 @@
 import * as React from "react";
 import i18next from "i18next";
+import {UserAvatarInline} from "@semi-intl/avatar/avatar";
 import {useParams} from "react-router-dom";
 import {SimpleEditPage, type EditField} from "@/components/crud/SimpleEditPage";
 import {Button} from "@/components/ui/button";
@@ -58,7 +59,7 @@ function ReceivedEvents({owner, name}: {owner: string; name: string}) {
                 <tr key={event.name} className="border-t align-top">
                   <td className="whitespace-nowrap px-3 py-2">{Setting.getFormattedDate(event.createdTime)}</td>
                   <td className="px-3 py-2">{(event.eventTypes ?? []).map(shortEventType).join(", ")}</td>
-                  <td className="px-3 py-2">{event.user || <span className="break-all text-muted-foreground">{event.subject}</span>}</td>
+                  <td className="px-3 py-2">{event.user ? <UserAvatarInline user={{name: event.user}} /> : <span className="break-all text-muted-foreground">{event.subject}</span>}</td>
                   <td className="px-3 py-2">{(event.actions ?? []).join(", ")}</td>
                   <td className="break-all px-3 py-2">{event.result}</td>
                 </tr>

@@ -1,10 +1,9 @@
 import * as React from "react";
 import i18next from "i18next";
 import {Upload} from "lucide-react";
-import {Link} from "react-router-dom";
 import {Button} from "@/components/ui/button";
 import {CrudListPage} from "@/components/crud/CrudListPage";
-import {dateColumn, organizationColumn, textColumn} from "@/components/crud/columns";
+import {dateColumn, organizationColumn, textColumn, userColumn} from "@/components/crud/columns";
 import type {ColumnDef} from "@/components/crud/types";
 import {useAccount} from "@/hooks/use-account";
 import {useOrganizationFilter} from "@/hooks/use-organization";
@@ -46,19 +45,7 @@ export default function ResourceListPage() {
     textColumn({dataIndex: "provider", title: i18next.t("general:Provider"), width: 150, searchable: true, link: (v, r: any) => `/providers/${r.owner}/${v}`}),
     organizationColumn(),
     textColumn({dataIndex: "application", title: i18next.t("general:Application"), width: 150, searchable: true, link: (v, r: any) => `/applications/${r.owner}/${v}`}),
-    {
-      dataIndex: "user",
-      title: i18next.t("general:User"),
-      width: 130,
-      sortable: true,
-      searchable: true,
-      render: (value, record) =>
-        value ? (
-          <Link to={`/users/${record.owner}/${value}`} className="underline-offset-4 hover:underline">
-            {value}
-          </Link>
-        ) : null,
-    },
+    userColumn(),
     textColumn({dataIndex: "parent", title: i18next.t("general:Parent"), width: 130, searchable: true}),
     textColumn({dataIndex: "name", title: i18next.t("general:Name"), width: 200, searchable: true}),
     dateColumn(),

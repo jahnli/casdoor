@@ -1,13 +1,12 @@
 import * as React from "react";
 import i18next from "i18next";
+import {UserAvatarInline} from "@semi-intl/avatar/avatar";
+import {UserAccountLabel} from "@/components/user/UserCell";
 import {Button} from "@/components/ui/button";
 import {WeChatQrDialog, needsWeChatQrDialog} from "@/components/auth/WeChatQrDialog";
 import * as AuthBackend from "@/backend/AuthBackend";
 import * as Provider from "@/auth/Provider";
 import * as Setting from "@/lib/setting";
-
-const BLANK_AVATAR =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAQAAACROWYpAAAAHElEQVR42mNkoAAwjmoe1TyqeVTzqOZRzcNZMwB18wAfEFQkPQAAAABJRU5ErkJggg==";
 
 function getUserProperty(user: any, providerType: string, propertyName: string) {
   return user.properties?.[`oauth_${providerType}_${propertyName}`] || undefined;
@@ -47,7 +46,7 @@ function Row({provider, children}: {provider: any; children: React.ReactNode}) {
 function SamlWidget({user, providerItem}: {user: any; providerItem: any}) {
   return (
     <Row provider={providerItem.provider}>
-      <span className="text-sm">{user.name}</span>
+      <UserAccountLabel user={user} />
     </Row>
   );
 }
@@ -74,7 +73,7 @@ function OAuthRow({user, application, providerItem, account, onUnlinked}: Widget
   const username = getUserProperty(user, provider.type, "username");
   const displayName = getUserProperty(user, provider.type, "displayName");
   const email = getUserProperty(user, provider.type, "email");
-  const avatarUrl = getUserProperty(user, provider.type, "avatarUrl") || BLANK_AVATAR;
+  const avatarUrl = getUserProperty(user, provider.type, "avatarUrl");
 
   let name: string;
   if (displayName !== undefined && username !== undefined && displayName !== username) {
@@ -106,21 +105,13 @@ function OAuthRow({user, application, providerItem, account, onUnlinked}: Widget
 
   return (
     <Row provider={provider}>
-      <img
-        src={avatarUrl}
-        alt={name}
-        referrerPolicy="no-referrer"
-        className="h-[30px] w-[30px] rounded object-contain"
-      />
-      <span className="min-w-0 flex-1 truncate text-sm" title={name}>
+      <div className="min-w-0 flex-1">
         {linkedValue === "" || linkedValue === undefined ? (
           `(${i18next.t("general:empty")})`
-        ) : profileUrl === "" ? name : (
-          <a target="_blank" rel="noreferrer" href={profileUrl} className="underline-offset-4 hover:underline">
-            {name}
-          </a>
+        ) : (
+          <UserAvatarInline user={{name: String(name ?? ""), avatarUrl}} href={profileUrl || undefined} target="_blank" />
         )}
-      </span>
+      </div>
       {linkedValue === "" || linkedValue === undefined ? (
         <>
           <Button

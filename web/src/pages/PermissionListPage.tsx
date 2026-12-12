@@ -2,7 +2,7 @@ import i18next from "i18next";
 import {Link} from "react-router-dom";
 import {CrudListPage} from "@/components/crud/CrudListPage";
 import {XlsxImport} from "@/components/crud/XlsxImport";
-import {boolColumn, dateColumn, linkColumn, organizationColumn, refsColumn, tagsColumn, textColumn, valueFilters} from "@/components/crud/columns";
+import {boolColumn, dateColumn, linkColumn, organizationColumn, refsColumn, tagsColumn, textColumn, userColumn, valueFilters} from "@/components/crud/columns";
 import type {ColumnDef} from "@/components/crud/types";
 import {enumColumn, PERMISSION_EFFECTS, PERMISSION_STATES} from "@/lib/enum-labels";
 import {useAccount} from "@/hooks/use-account";
@@ -44,8 +44,8 @@ export default function PermissionListPage() {
     tagsColumn({dataIndex: "actions", title: i18next.t("permission:Actions"), width: 140}),
     enumColumn({dataIndex: "effect", title: i18next.t("permission:Effect"), map: PERMISSION_EFFECTS, width: 100, filters: true}),
     boolColumn({dataIndex: "isEnabled", title: i18next.t("general:Is enabled")}),
-    textColumn({dataIndex: "submitter", title: i18next.t("permission:Submitter"), width: 130, link: (v, r: any) => `/users/${r.owner}/${encodeURIComponent(v)}`}),
-    textColumn({dataIndex: "approver", title: i18next.t("permission:Approver"), width: 130, link: (v, r: any) => `/users/${r.owner}/${encodeURIComponent(v)}`}),
+    userColumn({dataIndex: "submitter", title: i18next.t("permission:Submitter"), searchable: false}),
+    userColumn({dataIndex: "approver", title: i18next.t("permission:Approver"), searchable: false}),
     {
       dataIndex: "approveTime",
       title: i18next.t("permission:Approve time"),

@@ -2,6 +2,7 @@ import * as React from "react";
 import i18next from "i18next";
 import {Plus, RefreshCw} from "lucide-react";
 import {useLocation, useNavigate} from "react-router-dom";
+import {UserAccountLabel} from "@/components/user/UserCell";
 import {Button} from "@/components/ui/button";
 import {UnauthorizedPage} from "@/components/common/UnauthorizedPage";
 import {ConfirmButton} from "@/components/common/ConfirmButton";
@@ -182,7 +183,7 @@ export function CrudListPage<T extends Record<string, any>>({
       description: typeof blockedReason === "string" && blockedReason !== "" ? blockedReason : undefined,
       destructive: true,
       disabled: readOnly || Boolean(blockedReason),
-      confirm: {description: `${record.name ?? ""}`},
+      confirm: {description: formType === "users" ? <UserAccountLabel user={record} /> : `${record.name ?? ""}`},
       onSelect: () => handleDelete(record),
     };
   };

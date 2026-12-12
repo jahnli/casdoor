@@ -1,5 +1,6 @@
 import * as React from "react";
 import i18next from "i18next";
+import {UserAccountLabel} from "@/components/user/UserCell";
 import {Button} from "@/components/ui/button";
 import {Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {EmailMfaType} from "@/components/auth/mfa/constants";
@@ -70,7 +71,7 @@ export function EnableMfaButton({user, mfaType, onSuccess}: {user: any; mfaType:
           <p className="space-y-1 text-sm">
             {i18next.t("mfa:Please confirm the information below")}
             <br />
-            <b>{i18next.t("general:User")}</b>: {`${user?.owner}/${user?.name}`}
+            <b>{i18next.t("general:User")}</b>: <UserAccountLabel user={user} withOwner />
             <br />
             <b>{i18next.t(isEmail ? "general:Email" : "general:Phone")}</b>: {destination}
           </p>

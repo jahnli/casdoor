@@ -14,6 +14,7 @@
 
 import * as React from "react";
 import i18next from "i18next";
+import {UserAvatarInline} from "@semi-intl/avatar/avatar";
 import {Navigate, useLocation, useParams} from "react-router-dom";
 import {CheckCircle2, XCircle} from "lucide-react";
 import {Alert, AlertDescription} from "@/components/ui/alert";
@@ -139,8 +140,8 @@ export default function CibaConfirmPage() {
       );
     }
 
-    const rows: [string, string][] = [
-      [i18next.t("general:User"), request.userId],
+    const rows: [string, React.ReactNode][] = [
+      [i18next.t("general:User"), request.userId?.trim() ? <UserAvatarInline user={{name: request.userId}} /> : null],
       [i18next.t("general:Application"), request.appDisplayName || request.application],
       [i18next.t("server:Agent"), request.agentDisplayName || request.agent],
       [i18next.t("payment:Message"), request.bindingMessage],
@@ -151,7 +152,7 @@ export default function CibaConfirmPage() {
       <div className="space-y-4">
         {request.appLogo ? <img src={request.appLogo} alt="" className="mx-auto h-10 object-contain" /> : null}
         <dl className="space-y-2 rounded-md border p-3 text-sm">
-          {rows.filter(([, value]) => value && value.trim()).map(([label, value]) => (
+          {rows.filter(([, value]) => typeof value === "string" ? value.trim() : value).map(([label, value]) => (
             <div key={label} className="flex gap-3">
               <dt className="w-24 shrink-0 text-muted-foreground">{label}</dt>
               <dd className="break-all">{value}</dd>
