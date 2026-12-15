@@ -1,6 +1,6 @@
 import * as React from "react";
 import i18next from "i18next";
-import {AppWindow, Building2, KeyRound, UserPlus, Users} from "lucide-react";
+import {AppWindow, Building2, CalendarDays, CalendarRange, KeyRound, Plug, UserPlus, Users} from "lucide-react";
 import {Link, useNavigate} from "react-router-dom";
 import {
   CartesianGrid,
@@ -18,6 +18,7 @@ import {Loading} from "@/components/common/Loading";
 import {PageHeader} from "@/components/crud/PageHeader";
 import {useAccount} from "@/hooks/use-account";
 import * as DashboardBackend from "@/backend/DashboardBackend";
+import {cn} from "@/lib/utils";
 import * as Setting from "@/lib/setting";
 
 /**
@@ -49,20 +50,41 @@ interface Series {
   hidden?: boolean;
 }
 
-function StatCard({title, value, icon, to}: {title: string; value: number; icon: React.ReactNode; to: string}) {
+interface StatCardProps {
+  title: string;
+  value: number;
+  icon: React.ReactNode;
+  to: string;
+  variant?: "total" | "growth" | "default";
+}
+
+function StatCard({title, value, icon, to, variant = "default"}: StatCardProps) {
+  const featured = variant === "total";
   return (
-    <Link to={to} className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <Card className="h-full transition-colors group-hover:border-foreground/25">
-        <CardContent className="flex items-center gap-3 p-4">
-          <span
-            aria-hidden
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:text-foreground [&_svg]:size-[18px]"
-          >
-            {icon}
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-xs text-muted-foreground">{title}</span>
-            <span className="block text-2xl font-semibold leading-tight tabular-nums">{value}</span>
+    <Link to={to} className="group min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+      <Card className={cn(
+        "h-full transition-[border-color,box-shadow] group-hover:shadow-md",
+        featured ? "border-primary bg-primary text-primary-foreground" : "group-hover:border-primary/40",
+      )}>
+        <CardContent className="flex h-full flex-col justify-between gap-2 p-3 sm:p-4 xl:px-5">
+          <div className="flex items-center justify-between gap-1 sm:gap-2">
+            <span className={cn("text-xs font-medium sm:text-sm", featured ? "text-primary-foreground" : "text-muted-foreground")}>
+              {title}
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                "flex size-7 shrink-0 items-center justify-center rounded-lg sm:size-8 [&_svg]:size-4 sm:[&_svg]:size-[18px]",
+                featured && "bg-primary-foreground/15",
+                variant === "growth" && "bg-primary/10 text-primary dark:text-chart-3",
+                variant === "default" && "bg-chart-2/10 text-teal-700 dark:text-teal-300",
+              )}
+            >
+              {icon}
+            </span>
+          </div>
+          <span className="text-2xl font-semibold tabular-nums tracking-tight [overflow-wrap:anywhere] xl:text-3xl">
+            {value.toLocaleString(i18next.language)}
           </span>
         </CardContent>
       </Card>
@@ -192,79 +214,82 @@ export default function Dashboard() {
       <PageHeader title={i18next.t("general:Dashboard")} />
 
       {/* Key metrics */}
-      <div id="statistic" className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-7">
-        <StatCard title={i18next.t("home:Total users")} value={userCounts[30] ?? 0} icon={<Users />} to="/users" />
+      <div id="statistic" className="grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-4 xl:gap-4">
+        <StatCard title={i18next.t("home:Total users")} value={userCounts[30] ?? 0} icon={<Users />} to="/users" variant="total" />
         <StatCard
           title={i18next.t("home:New users today")}
           value={Math.max(0, (userCounts[30] ?? 0) - (userCounts[29] ?? 0))}
           icon={<UserPlus />}
           to="/users"
+          variant="growth"
         />
         <StatCard
           title={i18next.t("home:New users / 7 days")}
           value={Math.max(0, (userCounts[30] ?? 0) - (userCounts[23] ?? 0))}
-          icon={<UserPlus />}
+          icon={<CalendarDays />}
           to="/users"
+          variant="growth"
         />
         <StatCard
           title={i18next.t("home:New users / 30 days")}
           value={Math.max(0, (userCounts[30] ?? 0) - (userCounts[0] ?? 0))}
-          icon={<UserPlus />}
+          icon={<CalendarRange />}
           to="/users"
+          variant="growth"
         />
         <StatCard title={i18next.t("general:Organizations")} value={at("organizationCounts", 30)} icon={<Building2 />} to="/organizations" />
         <StatCard title={i18next.t("general:Tokens")} value={at("tokenCounts", 30)} icon={<KeyRound />} to="/tokens" />
         <StatCard title={i18next.t("general:Applications")} value={at("applicationCounts", 30)} icon={<AppWindow />} to="/applications" />
+        <StatCard title={i18next.t("application:Providers")} value={at("providerCounts", 30)} icon={<Plug />} to="/providers" />
       </div>
 
-      {/* 30-day trend */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{i18next.t("home:Past 30 days")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="h-[320px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData} margin={{top: 8, right: 16, bottom: 8, left: 0}}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                <XAxis dataKey="date" tick={{fontSize: 11}} className="fill-muted-foreground" />
-                <YAxis tick={{fontSize: 11}} className="fill-muted-foreground" width={44} allowDecimals={false} />
-                <RechartsTooltip
-                  contentStyle={{
-                    background: "hsl(var(--popover))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: 8,
-                    fontSize: 12,
-                  }}
-                />
-                <Legend wrapperStyle={{fontSize: 12}} />
-                {series
-                  .filter((s) => !s.hidden)
-                  .map((s, index) => (
-                    <Line
-                      key={s.key}
-                      type="monotone"
-                      dataKey={s.key}
-                      name={s.name}
-                      dot={false}
-                      strokeWidth={2}
-                      stroke={CHART_COLORS[index % CHART_COLORS.length]}
-                    />
-                  ))}
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
+      {/* 30-day trend + MFA coverage */}
+      <div className="grid gap-4 xl:grid-cols-[7fr_5fr] [&>*]:min-w-0">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{i18next.t("home:Past 30 days")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[320px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData} margin={{top: 8, right: 16, bottom: 8, left: 0}}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                  <XAxis dataKey="date" tick={{fontSize: 11}} className="fill-muted-foreground" />
+                  <YAxis tick={{fontSize: 11}} className="fill-muted-foreground" width={44} allowDecimals={false} />
+                  <RechartsTooltip
+                    contentStyle={{
+                      background: "hsl(var(--popover))",
+                      border: "1px solid hsl(var(--border))",
+                      borderRadius: 8,
+                      fontSize: 12,
+                    }}
+                  />
+                  <Legend wrapperStyle={{fontSize: 12}} />
+                  {series
+                    .filter((s) => !s.hidden)
+                    .map((s, index) => (
+                      <Line
+                        key={s.key}
+                        type="monotone"
+                        dataKey={s.key}
+                        name={s.name}
+                        dot={false}
+                        strokeWidth={2}
+                        stroke={CHART_COLORS[index % CHART_COLORS.length]}
+                      />
+                    ))}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
 
-      {/* MFA coverage + sign-in heatmap */}
-      <div className="grid gap-4 xl:grid-cols-[4fr_8fr] [&>*]:min-w-0">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{i18next.t("user:MFA accounts")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex h-[200px] items-center justify-center gap-10">
+            <div className="flex h-[200px] items-center justify-center gap-10 xl:h-[320px]">
               {mfaData ? (
                 <>
                   <MfaRing percent={mfaRate} />
@@ -285,28 +310,28 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">{i18next.t("application:Signin")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {heatmapData?.data ? (
-              <div className="overflow-x-auto scrollbar-thin">
-                <ActivityHeatmap
-                  data={heatmapData.data}
-                  maxCount={heatmapData.maxCount}
-                  dateRange={heatmapData.dateRange}
-                />
-              </div>
-            ) : (
-              <div className="flex h-[180px] items-center justify-center text-muted-foreground">
-                {i18next.t("general:None")}
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
+
+      {/* Sign-in heatmap */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{i18next.t("application:Signin")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {heatmapData?.data ? (
+            <ActivityHeatmap
+              className="scrollbar-thin"
+              data={heatmapData.data}
+              maxCount={heatmapData.maxCount}
+              dateRange={heatmapData.dateRange}
+            />
+          ) : (
+            <div className="flex h-[180px] items-center justify-center text-muted-foreground">
+              {i18next.t("general:None")}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
