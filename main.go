@@ -108,7 +108,8 @@ func runServer() {
 	}
 	web.SetStaticPath("/files", "files")
 	// https://studygolang.com/articles/2303
-	web.InsertFilter("/api/forward-auth", web.BeforeStatic, routers.ForwardAuthFilter)
+	web.InsertFilter(service.ForwardAuthPath, web.BeforeStatic, routers.ForwardAuthFilter)
+	web.InsertFilter(service.ForwardAuthPath+"/*", web.BeforeStatic, routers.ForwardAuthFilter)
 	web.InsertFilter("*", web.BeforeStatic, routers.RequestBodyFilter)
 	web.InsertFilter("*", web.BeforeStatic, routers.ContentTypeFilter)
 	web.InsertFilter("*", web.BeforeStatic, routers.UploadedFileFilter)
@@ -117,9 +118,9 @@ func runServer() {
 	web.InsertFilter("*", web.BeforeRouter, routers.AutoSigninFilter)
 	web.InsertFilter("*", web.BeforeRouter, routers.CorsFilter)
 	web.InsertFilter("*", web.BeforeRouter, routers.TimeoutFilter)
+	web.InsertFilter("*", web.BeforeRouter, routers.NotFoundApiFilter)
 	web.InsertFilter("*", web.BeforeRouter, routers.ApiFilter)
 	web.InsertFilter("*", web.BeforeRouter, routers.PrometheusFilter)
-	web.InsertFilter("*", web.BeforeRouter, routers.NotFoundApiFilter)
 	web.InsertFilter("*", web.BeforeRouter, routers.RecordMessage)
 	web.InsertFilter("*", web.BeforeRouter, routers.FieldValidationFilter)
 	web.InsertFilter("*", web.AfterExec, routers.AfterRecordMessage, web.WithReturnOnOutput(false))

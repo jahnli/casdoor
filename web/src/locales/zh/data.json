@@ -792,7 +792,10 @@
     "Parent group": "上级组",
     "Parent group - Tooltip": "该组的父组",
     "Physical": "实体组",
+    "RADIUS reply attributes": "RADIUS 回复属性",
+    "RADIUS reply attributes - Tooltip": "内置 RADIUS 服务器会将这些属性加入群组成员的 Access-Accept 响应。例如，将厂商 ID 设为 2636、类型设为 1（Juniper-Local-User-Name），并填写 Junos 本地用户模板名称。厂商 ID 为 0 表示标准属性。用户属于多个群组时，按群组顺序合并属性并去重。",
     "Show all": "显示全部",
+    "Vendor ID": "厂商 ID",
     "Virtual": "虚拟组",
     "You need to delete all subgroups first. You can view the subgroups in the left group tree of the [Organizations] -> [Groups] page": "您需要先删除所有子组。您可以在 [组织] -> [群组] 页面左侧的群组树中查看子组"
   },
