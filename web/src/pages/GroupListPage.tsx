@@ -65,6 +65,7 @@ export default function GroupListPage() {
     <CrudListPage
       title={i18next.t("general:Groups")}
       columns={columns}
+      initialQuery={{pageSize: 50}}
       deps={[organizationFilter]}
       toolbar={({refresh}) => (
         <>
