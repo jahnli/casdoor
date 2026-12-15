@@ -1,15 +1,12 @@
 import * as React from "react";
 import i18next from "i18next";
-import {AppWindow, Building2, KeyRound, Plug, UserPlus, Users} from "lucide-react";
+import {AppWindow, Building2, KeyRound, UserPlus, Users} from "lucide-react";
 import {Link, useNavigate} from "react-router-dom";
 import {
-  Cell,
   CartesianGrid,
   Legend,
   Line,
   LineChart,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
@@ -52,11 +49,6 @@ interface Series {
   hidden?: boolean;
 }
 
-/**
- * Eight of these sit in a row, so the metric is carried by an icon rather than a
- * colour: eight accent hues across the top of the dashboard read as eight
- * unrelated warnings, and none of them meant anything.
- */
 function StatCard({title, value, icon, to}: {title: string; value: number; icon: React.ReactNode; to: string}) {
   return (
     <Link to={to} className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -96,7 +88,6 @@ export default function Dashboard() {
   const {account} = useAccount();
   const navigate = useNavigate();
   const [data, setData] = React.useState<any>(null);
-  const [providerData, setProviderData] = React.useState<any[] | null>(null);
   const [mfaData, setMfaData] = React.useState<any>(null);
   const [heatmapData, setHeatmapData] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(true);
@@ -127,13 +118,11 @@ export default function Dashboard() {
     // allSettled so one failing endpoint still leaves the other cards rendered
     Promise.allSettled([
       DashboardBackend.getDashboard(org),
-      DashboardBackend.getDashboardProviders(org),
       DashboardBackend.getDashboardMfa(org),
       DashboardBackend.getDashboardHeatmap(org),
     ])
-      .then(([dash, providers, mfa, heatmap]) => {
+      .then(([dash, mfa, heatmap]) => {
         apply(dash, setData);
-        apply(providers, setProviderData);
         apply(mfa, setMfaData);
         apply(heatmap, setHeatmapData);
       })
@@ -174,7 +163,6 @@ export default function Dashboard() {
   const series: Series[] = [
     {key: "userCounts", name: i18next.t("general:Users"), data: data.userCounts, to: "/users"},
     {key: "applicationCounts", name: i18next.t("general:Applications"), data: data.applicationCounts, to: "/applications"},
-    {key: "providerCounts", name: i18next.t("application:Providers"), data: data.providerCounts, to: "/providers"},
     {key: "organizationCounts", name: i18next.t("general:Organizations"), data: data.organizationCounts, to: "/organizations"},
     {key: "roleCounts", name: i18next.t("general:Roles"), data: data.roleCounts, to: "/roles"},
     {key: "permissionCounts", name: i18next.t("general:Permissions"), data: data.permissionCounts, to: "/permissions"},
@@ -198,19 +186,13 @@ export default function Dashboard() {
   const userCounts: number[] = data.userCounts ?? Array(31).fill(0);
 
   const mfaRate = mfaData && mfaData.total > 0 ? (mfaData.enabled / mfaData.total) * 100 : 0;
-  const providerSlices = (providerData ?? []).map((item: any) => ({
-    name: item.type || i18next.t("general:None"),
-    value: item.count,
-  }));
 
   return (
     <div className="space-y-5">
       <PageHeader title={i18next.t("general:Dashboard")} />
 
       {/* Key metrics */}
-      {/* Eight across only once there is room for the labels; below that they
-          truncate to "New users / 30..." and stop meaning anything */}
-      <div id="statistic" className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-8">
+      <div id="statistic" className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-7">
         <StatCard title={i18next.t("home:Total users")} value={userCounts[30] ?? 0} icon={<Users />} to="/users" />
         <StatCard
           title={i18next.t("home:New users today")}
@@ -233,95 +215,47 @@ export default function Dashboard() {
         <StatCard title={i18next.t("general:Organizations")} value={at("organizationCounts", 30)} icon={<Building2 />} to="/organizations" />
         <StatCard title={i18next.t("general:Tokens")} value={at("tokenCounts", 30)} icon={<KeyRound />} to="/tokens" />
         <StatCard title={i18next.t("general:Applications")} value={at("applicationCounts", 30)} icon={<AppWindow />} to="/applications" />
-        <StatCard title={i18next.t("application:Providers")} value={at("providerCounts", 30)} icon={<Plug />} to="/providers" />
       </div>
 
-      {/* 30-day trend + provider distribution */}
-      <div className="grid gap-4 xl:grid-cols-[7fr_5fr] [&>*]:min-w-0">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">{i18next.t("home:Past 30 days")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[320px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData} margin={{top: 8, right: 16, bottom: 8, left: 0}}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis dataKey="date" tick={{fontSize: 11}} className="fill-muted-foreground" />
-                  <YAxis tick={{fontSize: 11}} className="fill-muted-foreground" width={44} allowDecimals={false} />
-                  <RechartsTooltip
-                    contentStyle={{
-                      background: "hsl(var(--popover))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: 8,
-                      fontSize: 12,
-                    }}
-                  />
-                  <Legend wrapperStyle={{fontSize: 12}} />
-                  {series
-                    .filter((s) => !s.hidden)
-                    .map((s, index) => (
-                      <Line
-                        key={s.key}
-                        type="monotone"
-                        dataKey={s.key}
-                        name={s.name}
-                        dot={false}
-                        strokeWidth={2}
-                        stroke={CHART_COLORS[index % CHART_COLORS.length]}
-                      />
-                    ))}
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">{i18next.t("application:Providers")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex h-[320px] w-full items-center justify-center">
-              {providerSlices.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={providerSlices}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius="45%"
-                      outerRadius="70%"
-                      paddingAngle={2}
-                    >
-                      {providerSlices.map((_, index) => (
-                        <Cell key={index} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <RechartsTooltip
-                      contentStyle={{
-                        background: "hsl(var(--popover))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: 8,
-                        fontSize: 12,
-                      }}
+      {/* 30-day trend */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{i18next.t("home:Past 30 days")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-[320px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData} margin={{top: 8, right: 16, bottom: 8, left: 0}}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                <XAxis dataKey="date" tick={{fontSize: 11}} className="fill-muted-foreground" />
+                <YAxis tick={{fontSize: 11}} className="fill-muted-foreground" width={44} allowDecimals={false} />
+                <RechartsTooltip
+                  contentStyle={{
+                    background: "hsl(var(--popover))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: 8,
+                    fontSize: 12,
+                  }}
+                />
+                <Legend wrapperStyle={{fontSize: 12}} />
+                {series
+                  .filter((s) => !s.hidden)
+                  .map((s, index) => (
+                    <Line
+                      key={s.key}
+                      type="monotone"
+                      dataKey={s.key}
+                      name={s.name}
+                      dot={false}
+                      strokeWidth={2}
+                      stroke={CHART_COLORS[index % CHART_COLORS.length]}
                     />
-                    <Legend wrapperStyle={{fontSize: 12}} />
-                  </PieChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                  <Plug className="h-8 w-8 opacity-40" strokeWidth={1.5} />
-                  <span className="text-sm">{i18next.t("general:No data")}</span>
-                  <Link to="/providers" className="text-sm underline underline-offset-4 hover:text-foreground">
-                    {i18next.t("application:Providers")}
-                  </Link>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+                  ))}
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* MFA coverage + sign-in heatmap */}
       <div className="grid gap-4 xl:grid-cols-[4fr_8fr] [&>*]:min-w-0">
@@ -346,13 +280,7 @@ export default function Dashboard() {
                   </div>
                 </>
               ) : (
-                <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                  <Plug className="h-8 w-8 opacity-40" strokeWidth={1.5} />
-                  <span className="text-sm">{i18next.t("general:No data")}</span>
-                  <Link to="/providers" className="text-sm underline underline-offset-4 hover:text-foreground">
-                    {i18next.t("application:Providers")}
-                  </Link>
-                </div>
+                <span className="text-sm text-muted-foreground">{i18next.t("general:No data")}</span>
               )}
             </div>
           </CardContent>
