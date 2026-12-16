@@ -41,7 +41,7 @@ export function ActivityHeatmap({
     cursor.setDate(cursor.getDate() - cursor.getDay());
 
     const built: {date: string; count: number; inRange: boolean}[][] = [];
-    const labels: {index: number; label: string}[] = [];
+    const labels: string[] = [];
     let lastMonth = -1;
 
     while (cursor <= end) {
@@ -54,7 +54,7 @@ export function ActivityHeatmap({
         week.push({date: iso, count: counts.get(iso) ?? 0, inRange});
         if (day === 0 && inRange && cursor.getMonth() !== lastMonth) {
           lastMonth = cursor.getMonth();
-          labels.push({index: built.length, label: cursor.toLocaleString(undefined, {month: "short"})});
+          labels[built.length] = cursor.toLocaleString(undefined, {month: "short"});
         }
         cursor.setDate(cursor.getDate() + 1);
       }
@@ -79,33 +79,27 @@ export function ActivityHeatmap({
 
   return (
     <div className={cn("overflow-x-auto", className)}>
-      <div className="inline-block min-w-full">
-        <div className="flex gap-[3px] pl-1 text-[10px] text-muted-foreground">
-          {weeks.map((_, index) => {
-            const label = monthLabels.find((item) => item.index === index);
-            return (
-              <span key={index} className="w-[13px] shrink-0">
-                {label ? label.label : ""}
-              </span>
-            );
-          })}
-        </div>
-        <div className="flex gap-[3px] pl-1 pt-1">
-          {weeks.map((week, weekIndex) => (
-            <div key={weekIndex} className="flex flex-col gap-[3px]">
-              {week.map((day) => (
-                <div
-                  key={day.date}
-                  title={`${day.date}  ${day.count}`}
-                  className={cn(
-                    "h-[13px] w-[13px] rounded-[2px]",
-                    day.inRange ? LEVEL_CLASS[level(day.count)] : "bg-transparent",
-                  )}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
+      <div className="grid auto-cols-[minmax(13px,1fr)] grid-flow-col gap-[3px]">
+        {weeks.map((week, weekIndex) => (
+          <div key={weekIndex} className="flex flex-col gap-[3px]">
+            <span className={cn(
+              "mb-1 h-4 whitespace-nowrap text-xs text-muted-foreground",
+              weekIndex === weeks.length - 1 && "self-end",
+            )}>
+              {monthLabels[weekIndex]}
+            </span>
+            {week.map((day) => (
+              <div
+                key={day.date}
+                title={`${day.date}  ${day.count}`}
+                className={cn(
+                  "aspect-square w-full rounded-[3px]",
+                  day.inRange ? LEVEL_CLASS[level(day.count)] : "bg-transparent",
+                )}
+              />
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   );

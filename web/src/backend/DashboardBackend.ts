@@ -47,10 +47,6 @@ export function getDashboard(owner) {
   return fetchDashboardApi("get-dashboard", owner);
 }
 
-export function getDashboardProviders(owner) {
-  return fetchDashboardApi("get-dashboard-providers", owner);
-}
-
 export function getDashboardMfa(owner) {
   return fetchDashboardApi("get-dashboard-mfa", owner);
 }
